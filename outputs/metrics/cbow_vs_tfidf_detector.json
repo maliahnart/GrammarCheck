@@ -1,0 +1,835 @@
+{
+  "cbow_meta": {
+    "corpus_path": "data\\lm_corpus.txt",
+    "n_sentences": 211396,
+    "vocab_size": 21804,
+    "n_pairs": 1771106,
+    "emb_dim": 64,
+    "window": 2,
+    "neg_samples": 5,
+    "epochs": 5,
+    "epoch_losses": [
+      2.804550360974079,
+      2.3109855794686878,
+      1.964148831806974,
+      1.798132295432728,
+      1.710335081074095
+    ],
+    "train_seconds": 54.349600315093994,
+    "device": "cuda"
+  },
+  "modes": {
+    "tfidf_only": {
+      "detector_info": {
+        "n_tokens": 400002,
+        "pos_rate": 0.1426517867410663,
+        "feature_mode": "tfidf_only"
+      },
+      "chosen": {
+        "threshold": 0.35,
+        "w_channel": 3.0
+      },
+      "train_seconds": 69.31,
+      "sets": {
+        "test": {
+          "e2e_preserve": {
+            "n": 1653,
+            "sent_precision": 0.9644707623982235,
+            "sent_recall": 0.9552785923753666,
+            "sent_f1": 0.9598526703499081,
+            "tok_precision": 0.9354907387694273,
+            "tok_recall": 0.8711340206185567,
+            "tok_f1": 0.9021661020429114,
+            "edit_precision": 0.7027479892761395,
+            "edit_recall": 0.6866404715127702,
+            "edit_f05": 0.6994663108739161,
+            "cer_before": 0.04771191950026852,
+            "cer_after": 0.014740382712908787,
+            "wer_before": 0.1551404072251525,
+            "wer_after": 0.04305035801632436,
+            "exact_match": 0.4954627949183303,
+            "exact_match_input": 0.17483363581367212,
+            "clean_sentences": 289,
+            "clean_kept_rate": 0.8339100346020761,
+            "overcorrected_clean": 48,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "abbreviation": 0.6428571428571429,
+              "mixed": 0.3767123287671233,
+              "none": 0.8339100346020761,
+              "spelling": 0.4556135770234987
+            },
+            "count_by_error_type": {
+              "abbreviation": 14,
+              "mixed": 584,
+              "none": 289,
+              "spelling": 766
+            },
+            "exact_by_style": {
+              "formal": 0.5033259423503326,
+              "informal": 0.46
+            }
+          },
+          "detector": {
+            "tok_precision": 0.7703392922291135,
+            "tok_recall": 0.8864399664147775,
+            "tok_f1": 0.8243216865118095,
+            "oov_error_recall": 0.966824644549763,
+            "oov_error_count": 1688,
+            "realword_error_recall": 0.8423276983094928,
+            "realword_error_count": 3076
+          }
+        },
+        "test_vsec": {
+          "e2e_preserve": {
+            "n": 1000,
+            "sent_precision": 0.9454926624737946,
+            "sent_recall": 0.56375,
+            "sent_f1": 0.7063429913860612,
+            "tok_precision": 0.7425249169435216,
+            "tok_recall": 0.45151515151515154,
+            "tok_f1": 0.5615577889447236,
+            "edit_precision": 0.6030927835051546,
+            "edit_recall": 0.3742004264392324,
+            "edit_f05": 0.5373545621555419,
+            "cer_before": 0.00911266502332066,
+            "cer_after": 0.008149654681739456,
+            "wer_before": 0.03040703275529865,
+            "wer_after": 0.02384393063583815,
+            "exact_match": 0.426,
+            "exact_match_input": 0.2,
+            "clean_sentences": 200,
+            "clean_kept_rate": 0.87,
+            "overcorrected_clean": 26,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "none": 0.87,
+              "spelling": 0.315
+            },
+            "count_by_error_type": {
+              "none": 200,
+              "spelling": 800
+            },
+            "exact_by_style": {
+              "formal": 0.426
+            }
+          },
+          "detector": {
+            "tok_precision": 0.3140385894876913,
+            "tok_recall": 0.4947589098532495,
+            "tok_f1": 0.3842083842083842,
+            "oov_error_recall": 0.9793388429752066,
+            "oov_error_count": 242,
+            "realword_error_recall": 0.3300561797752809,
+            "realword_error_count": 712
+          }
+        },
+        "test_independent_real": {
+          "e2e_preserve": {
+            "n": 200,
+            "sent_precision": 0.9813664596273292,
+            "sent_recall": 0.9132947976878613,
+            "sent_f1": 0.9461077844311377,
+            "tok_precision": 0.9279661016949152,
+            "tok_recall": 0.8455598455598455,
+            "tok_f1": 0.8848484848484848,
+            "edit_precision": 0.9024390243902439,
+            "edit_recall": 0.8222222222222222,
+            "edit_f05": 0.8851674641148326,
+            "cer_before": 0.04394847420265895,
+            "cer_after": 0.006544051801336364,
+            "wer_before": 0.0907768402676753,
+            "wer_after": 0.021821355833575792,
+            "exact_match": 0.735,
+            "exact_match_input": 0.135,
+            "clean_sentences": 27,
+            "clean_kept_rate": 0.8888888888888888,
+            "overcorrected_clean": 3,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "abbreviation": 0.8,
+              "casing_punct": 0.6,
+              "grammar": 0.9166666666666666,
+              "mixed": 0.52,
+              "none": 0.85,
+              "spelling": 0.6363636363636364
+            },
+            "count_by_error_type": {
+              "abbreviation": 15,
+              "casing_punct": 25,
+              "grammar": 60,
+              "mixed": 25,
+              "none": 20,
+              "spelling": 55
+            },
+            "exact_by_style": {
+              "formal": 0.7883211678832117,
+              "informal": 0.6190476190476191
+            }
+          },
+          "detector": {
+            "tok_precision": 0.47555555555555556,
+            "tok_recall": 0.5977653631284916,
+            "tok_f1": 0.5297029702970297,
+            "oov_error_recall": 0.9821428571428571,
+            "oov_error_count": 56,
+            "realword_error_recall": 0.42276422764227645,
+            "realword_error_count": 123
+          }
+        },
+        "test_hard_clean": {
+          "e2e_preserve": {
+            "n": 100,
+            "sent_precision": 0.0,
+            "sent_recall": 0.0,
+            "sent_f1": 0.0,
+            "tok_precision": 0.0,
+            "tok_recall": 0.0,
+            "tok_f1": 0.0,
+            "edit_precision": 0.0,
+            "edit_recall": 0.0,
+            "edit_f05": 0.0,
+            "cer_before": 0.0,
+            "cer_after": 0.007224645583424209,
+            "wer_before": 0.0,
+            "wer_after": 0.02314540059347181,
+            "exact_match": 0.76,
+            "exact_match_input": 1.0,
+            "clean_sentences": 100,
+            "clean_kept_rate": 0.76,
+            "overcorrected_clean": 24,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "none": 0.76
+            },
+            "count_by_error_type": {
+              "none": 100
+            },
+            "exact_by_style": {
+              "formal": 0.7922077922077922,
+              "informal": 0.6521739130434783
+            }
+          },
+          "detector": {
+            "tok_precision": 0.0,
+            "tok_recall": 0.0,
+            "tok_f1": 0.0,
+            "oov_error_recall": null,
+            "oov_error_count": 0,
+            "realword_error_recall": null,
+            "realword_error_count": 0
+          }
+        }
+      }
+    },
+    "cbow_only": {
+      "detector_info": {
+        "n_tokens": 400002,
+        "pos_rate": 0.1426517867410663,
+        "feature_mode": "cbow_only"
+      },
+      "chosen": {
+        "threshold": 0.35,
+        "w_channel": 3.0
+      },
+      "train_seconds": 111.0,
+      "sets": {
+        "test": {
+          "e2e_preserve": {
+            "n": 1653,
+            "sent_precision": 0.9723289777094543,
+            "sent_recall": 0.9274193548387096,
+            "sent_f1": 0.9493433395872419,
+            "tok_precision": 0.9245230078563412,
+            "tok_recall": 0.6532513877874703,
+            "tok_f1": 0.7655669144981413,
+            "edit_precision": 0.6004243281471005,
+            "edit_recall": 0.555992141453831,
+            "edit_f05": 0.590978699707643,
+            "cer_before": 0.04771191950026852,
+            "cer_after": 0.022894937674891886,
+            "wer_before": 0.1551404072251525,
+            "wer_after": 0.07263458761823378,
+            "exact_match": 0.4150030248033878,
+            "exact_match_input": 0.17483363581367212,
+            "clean_sentences": 289,
+            "clean_kept_rate": 0.8754325259515571,
+            "overcorrected_clean": 36,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "abbreviation": 0.5,
+              "mixed": 0.2928082191780822,
+              "none": 0.8754325259515571,
+              "spelling": 0.3328981723237598
+            },
+            "count_by_error_type": {
+              "abbreviation": 14,
+              "mixed": 584,
+              "none": 289,
+              "spelling": 766
+            },
+            "exact_by_style": {
+              "formal": 0.42645971914264597,
+              "informal": 0.36333333333333334
+            }
+          },
+          "detector": {
+            "tok_precision": 0.585508891411275,
+            "tok_recall": 0.649664147774979,
+            "tok_f1": 0.6159203980099502,
+            "oov_error_recall": 0.9674170616113744,
+            "oov_error_count": 1688,
+            "realword_error_recall": 0.4752925877763329,
+            "realword_error_count": 3076
+          }
+        },
+        "test_vsec": {
+          "e2e_preserve": {
+            "n": 1000,
+            "sent_precision": 0.9585687382297552,
+            "sent_recall": 0.63625,
+            "sent_f1": 0.7648384673178061,
+            "tok_precision": 0.7912772585669782,
+            "tok_recall": 0.5131313131313131,
+            "tok_f1": 0.622549019607843,
+            "edit_precision": 0.6523125996810207,
+            "edit_recall": 0.43603411513859275,
+            "edit_f05": 0.593441671503192,
+            "cer_before": 0.00911266502332066,
+            "cer_after": 0.007438176892063789,
+            "wer_before": 0.03040703275529865,
+            "wer_after": 0.02122471098265896,
+            "exact_match": 0.478,
+            "exact_match_input": 0.2,
+            "clean_sentences": 200,
+            "clean_kept_rate": 0.89,
+            "overcorrected_clean": 22,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "none": 0.89,
+              "spelling": 0.375
+            },
+            "count_by_error_type": {
+              "none": 200,
+              "spelling": 800
+            },
+            "exact_by_style": {
+              "formal": 0.478
+            }
+          },
+          "detector": {
+            "tok_precision": 0.2053605134012835,
+            "tok_recall": 0.570230607966457,
+            "tok_f1": 0.3019705800721621,
+            "oov_error_recall": 0.9504132231404959,
+            "oov_error_count": 242,
+            "realword_error_recall": 0.4410112359550562,
+            "realword_error_count": 712
+          }
+        },
+        "test_independent_real": {
+          "e2e_preserve": {
+            "n": 200,
+            "sent_precision": 0.9818181818181818,
+            "sent_recall": 0.9364161849710982,
+            "sent_f1": 0.9585798816568047,
+            "tok_precision": 0.8962655601659751,
+            "tok_recall": 0.833976833976834,
+            "tok_f1": 0.864,
+            "edit_precision": 0.857707509881423,
+            "edit_recall": 0.8037037037037037,
+            "edit_f05": 0.8463338533541342,
+            "cer_before": 0.04394847420265895,
+            "cer_after": 0.008955018254460288,
+            "wer_before": 0.0907768402676753,
+            "wer_after": 0.025021821355833578,
+            "exact_match": 0.7,
+            "exact_match_input": 0.135,
+            "clean_sentences": 27,
+            "clean_kept_rate": 0.8888888888888888,
+            "overcorrected_clean": 3,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "abbreviation": 0.6666666666666666,
+              "casing_punct": 0.6,
+              "grammar": 0.8,
+              "mixed": 0.48,
+              "none": 0.85,
+              "spelling": 0.6909090909090909
+            },
+            "count_by_error_type": {
+              "abbreviation": 15,
+              "casing_punct": 25,
+              "grammar": 60,
+              "mixed": 25,
+              "none": 20,
+              "spelling": 55
+            },
+            "exact_by_style": {
+              "formal": 0.7737226277372263,
+              "informal": 0.5396825396825397
+            }
+          },
+          "detector": {
+            "tok_precision": 0.3354632587859425,
+            "tok_recall": 0.5865921787709497,
+            "tok_f1": 0.426829268292683,
+            "oov_error_recall": 0.9821428571428571,
+            "oov_error_count": 56,
+            "realword_error_recall": 0.4065040650406504,
+            "realword_error_count": 123
+          }
+        },
+        "test_hard_clean": {
+          "e2e_preserve": {
+            "n": 100,
+            "sent_precision": 0.0,
+            "sent_recall": 0.0,
+            "sent_f1": 0.0,
+            "tok_precision": 0.0,
+            "tok_recall": 0.0,
+            "tok_f1": 0.0,
+            "edit_precision": 0.0,
+            "edit_recall": 0.0,
+            "edit_f05": 0.0,
+            "cer_before": 0.0,
+            "cer_after": 0.005043620501635769,
+            "wer_before": 0.0,
+            "wer_after": 0.01661721068249258,
+            "exact_match": 0.79,
+            "exact_match_input": 1.0,
+            "clean_sentences": 100,
+            "clean_kept_rate": 0.79,
+            "overcorrected_clean": 21,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "none": 0.79
+            },
+            "count_by_error_type": {
+              "none": 100
+            },
+            "exact_by_style": {
+              "formal": 0.8311688311688312,
+              "informal": 0.6521739130434783
+            }
+          },
+          "detector": {
+            "tok_precision": 0.0,
+            "tok_recall": 0.0,
+            "tok_f1": 0.0,
+            "oov_error_recall": null,
+            "oov_error_count": 0,
+            "realword_error_recall": null,
+            "realword_error_count": 0
+          }
+        }
+      }
+    },
+    "tfidf_bigram": {
+      "detector_info": {
+        "n_tokens": 400002,
+        "pos_rate": 0.1426517867410663,
+        "feature_mode": "tfidf_bigram"
+      },
+      "chosen": {
+        "threshold": 0.45,
+        "w_channel": 3.0
+      },
+      "train_seconds": 108.76,
+      "sets": {
+        "test": {
+          "e2e_preserve": {
+            "n": 1653,
+            "sent_precision": 0.9563636363636364,
+            "sent_recall": 0.9640762463343109,
+            "sent_f1": 0.9602044541803578,
+            "tok_precision": 0.9249035924497666,
+            "tok_recall": 0.9034496431403648,
+            "tok_f1": 0.9140507471667838,
+            "edit_precision": 0.7088810516191086,
+            "edit_recall": 0.7239685658153242,
+            "edit_f05": 0.7118480360592402,
+            "cer_before": 0.04771191950026852,
+            "cer_after": 0.014401198451058538,
+            "wer_before": 0.1551404072251525,
+            "wer_after": 0.04028051978666353,
+            "exact_match": 0.515426497277677,
+            "exact_match_input": 0.17483363581367212,
+            "clean_sentences": 289,
+            "clean_kept_rate": 0.7923875432525952,
+            "overcorrected_clean": 60,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "abbreviation": 0.6428571428571429,
+              "mixed": 0.4126712328767123,
+              "none": 0.7923875432525952,
+              "spelling": 0.4869451697127937
+            },
+            "count_by_error_type": {
+              "abbreviation": 14,
+              "mixed": 584,
+              "none": 289,
+              "spelling": 766
+            },
+            "exact_by_style": {
+              "formal": 0.5218033998521804,
+              "informal": 0.4866666666666667
+            }
+          },
+          "detector": {
+            "tok_precision": 0.8871681415929203,
+            "tok_recall": 0.9259026028547439,
+            "tok_f1": 0.9061216105176665,
+            "oov_error_recall": 0.9609004739336493,
+            "oov_error_count": 1688,
+            "realword_error_recall": 0.9066970091027308,
+            "realword_error_count": 3076
+          }
+        },
+        "test_vsec": {
+          "e2e_preserve": {
+            "n": 1000,
+            "sent_precision": 0.9513677811550152,
+            "sent_recall": 0.7825,
+            "sent_f1": 0.858710562414266,
+            "tok_precision": 0.7681498829039812,
+            "tok_recall": 0.6626262626262627,
+            "tok_f1": 0.7114967462039046,
+            "edit_precision": 0.6530612244897959,
+            "edit_recall": 0.579957356076759,
+            "edit_f05": 0.6370023419203746,
+            "cer_before": 0.00911266502332066,
+            "cer_after": 0.0071435244741173,
+            "wer_before": 0.03040703275529865,
+            "wer_after": 0.019147398843930637,
+            "exact_match": 0.552,
+            "exact_match_input": 0.2,
+            "clean_sentences": 200,
+            "clean_kept_rate": 0.84,
+            "overcorrected_clean": 32,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "none": 0.84,
+              "spelling": 0.48
+            },
+            "count_by_error_type": {
+              "none": 200,
+              "spelling": 800
+            },
+            "exact_by_style": {
+              "formal": 0.552
+            }
+          },
+          "detector": {
+            "tok_precision": 0.6576923076923077,
+            "tok_recall": 0.7169811320754716,
+            "tok_f1": 0.6860581745235707,
+            "oov_error_recall": 0.9462809917355371,
+            "oov_error_count": 242,
+            "realword_error_recall": 0.6390449438202247,
+            "realword_error_count": 712
+          }
+        },
+        "test_independent_real": {
+          "e2e_preserve": {
+            "n": 200,
+            "sent_precision": 0.9826589595375722,
+            "sent_recall": 0.9826589595375722,
+            "sent_f1": 0.9826589595375722,
+            "tok_precision": 0.8863636363636364,
+            "tok_recall": 0.9034749034749034,
+            "tok_f1": 0.8948374760994264,
+            "edit_precision": 0.8540145985401459,
+            "edit_recall": 0.8666666666666667,
+            "edit_f05": 0.856515373352855,
+            "cer_before": 0.04394847420265895,
+            "cer_after": 0.006750706068746986,
+            "wer_before": 0.0907768402676753,
+            "wer_after": 0.021530404422461447,
+            "exact_match": 0.745,
+            "exact_match_input": 0.135,
+            "clean_sentences": 27,
+            "clean_kept_rate": 0.8888888888888888,
+            "overcorrected_clean": 3,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "abbreviation": 0.6666666666666666,
+              "casing_punct": 0.56,
+              "grammar": 0.8166666666666667,
+              "mixed": 0.56,
+              "none": 0.9,
+              "spelling": 0.8
+            },
+            "count_by_error_type": {
+              "abbreviation": 15,
+              "casing_punct": 25,
+              "grammar": 60,
+              "mixed": 25,
+              "none": 20,
+              "spelling": 55
+            },
+            "exact_by_style": {
+              "formal": 0.8102189781021898,
+              "informal": 0.6031746031746031
+            }
+          },
+          "detector": {
+            "tok_precision": 0.6542553191489362,
+            "tok_recall": 0.6871508379888268,
+            "tok_f1": 0.6702997275204361,
+            "oov_error_recall": 0.9821428571428571,
+            "oov_error_count": 56,
+            "realword_error_recall": 0.5528455284552846,
+            "realword_error_count": 123
+          }
+        },
+        "test_hard_clean": {
+          "e2e_preserve": {
+            "n": 100,
+            "sent_precision": 0.0,
+            "sent_recall": 0.0,
+            "sent_f1": 0.0,
+            "tok_precision": 0.0,
+            "tok_recall": 0.0,
+            "tok_f1": 0.0,
+            "edit_precision": 0.0,
+            "edit_recall": 0.0,
+            "edit_f05": 0.0,
+            "cer_before": 0.0,
+            "cer_after": 0.00886041439476554,
+            "wer_before": 0.0,
+            "wer_after": 0.02967359050445104,
+            "exact_match": 0.68,
+            "exact_match_input": 1.0,
+            "clean_sentences": 100,
+            "clean_kept_rate": 0.68,
+            "overcorrected_clean": 32,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "none": 0.68
+            },
+            "count_by_error_type": {
+              "none": 100
+            },
+            "exact_by_style": {
+              "formal": 0.7662337662337663,
+              "informal": 0.391304347826087
+            }
+          },
+          "detector": {
+            "tok_precision": 0.0,
+            "tok_recall": 0.0,
+            "tok_f1": 0.0,
+            "oov_error_recall": null,
+            "oov_error_count": 0,
+            "realword_error_recall": null,
+            "realword_error_count": 0
+          }
+        }
+      }
+    },
+    "tfidf_bigram_cbow": {
+      "detector_info": {
+        "n_tokens": 400002,
+        "pos_rate": 0.1426517867410663,
+        "feature_mode": "tfidf_bigram_cbow"
+      },
+      "chosen": {
+        "threshold": 0.35,
+        "w_channel": 3.0
+      },
+      "train_seconds": 155.42,
+      "sets": {
+        "test": {
+          "e2e_preserve": {
+            "n": 1653,
+            "sent_precision": 0.9544138929088278,
+            "sent_recall": 0.967008797653959,
+            "sent_f1": 0.9606700655498908,
+            "tok_precision": 0.9195034040849018,
+            "tok_recall": 0.9103885804916733,
+            "tok_f1": 0.9149232914923291,
+            "edit_precision": 0.7084659452577976,
+            "edit_recall": 0.7288801571709234,
+            "edit_f05": 0.7124567917040071,
+            "cer_before": 0.04771191950026852,
+            "cer_after": 0.01462025495350349,
+            "wer_before": 0.1551404072251525,
+            "wer_after": 0.04042785160739017,
+            "exact_match": 0.5166364186327889,
+            "exact_match_input": 0.17483363581367212,
+            "clean_sentences": 289,
+            "clean_kept_rate": 0.7820069204152249,
+            "overcorrected_clean": 63,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "abbreviation": 0.6428571428571429,
+              "mixed": 0.4178082191780822,
+              "none": 0.7820069204152249,
+              "spelling": 0.489556135770235
+            },
+            "count_by_error_type": {
+              "abbreviation": 14,
+              "mixed": 584,
+              "none": 289,
+              "spelling": 766
+            },
+            "exact_by_style": {
+              "formal": 0.5195861049519586,
+              "informal": 0.5033333333333333
+            }
+          },
+          "detector": {
+            "tok_precision": 0.8654404646660213,
+            "tok_recall": 0.9382871536523929,
+            "tok_f1": 0.9003927888004835,
+            "oov_error_recall": 0.9614928909952607,
+            "oov_error_count": 1688,
+            "realword_error_recall": 0.9255526657997399,
+            "realword_error_count": 3076
+          }
+        },
+        "test_vsec": {
+          "e2e_preserve": {
+            "n": 1000,
+            "sent_precision": 0.9437037037037037,
+            "sent_recall": 0.79625,
+            "sent_f1": 0.8637288135593221,
+            "tok_precision": 0.7542087542087542,
+            "tok_recall": 0.6787878787878788,
+            "tok_f1": 0.7145135566188198,
+            "edit_precision": 0.6416184971098265,
+            "edit_recall": 0.591684434968017,
+            "edit_f05": 0.630968622100955,
+            "cer_before": 0.00911266502332066,
+            "cer_after": 0.007258510783559833,
+            "wer_before": 0.03040703275529865,
+            "wer_after": 0.01941835260115607,
+            "exact_match": 0.548,
+            "exact_match_input": 0.2,
+            "clean_sentences": 200,
+            "clean_kept_rate": 0.81,
+            "overcorrected_clean": 38,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "none": 0.81,
+              "spelling": 0.4825
+            },
+            "count_by_error_type": {
+              "none": 200,
+              "spelling": 800
+            },
+            "exact_by_style": {
+              "formal": 0.548
+            }
+          },
+          "detector": {
+            "tok_precision": 0.5966101694915255,
+            "tok_recall": 0.7379454926624738,
+            "tok_f1": 0.6597938144329897,
+            "oov_error_recall": 0.9462809917355371,
+            "oov_error_count": 242,
+            "realword_error_recall": 0.6671348314606742,
+            "realword_error_count": 712
+          }
+        },
+        "test_independent_real": {
+          "e2e_preserve": {
+            "n": 200,
+            "sent_precision": 0.9826589595375722,
+            "sent_recall": 0.9826589595375722,
+            "sent_f1": 0.9826589595375722,
+            "tok_precision": 0.8639705882352942,
+            "tok_recall": 0.9073359073359073,
+            "tok_f1": 0.8851224105461393,
+            "edit_precision": 0.8285714285714286,
+            "edit_recall": 0.8592592592592593,
+            "edit_f05": 0.8345323741007195,
+            "cer_before": 0.04394847420265895,
+            "cer_after": 0.007852862161603637,
+            "wer_before": 0.0907768402676753,
+            "wer_after": 0.0238580157113762,
+            "exact_match": 0.72,
+            "exact_match_input": 0.135,
+            "clean_sentences": 27,
+            "clean_kept_rate": 0.8888888888888888,
+            "overcorrected_clean": 3,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "abbreviation": 0.6,
+              "casing_punct": 0.56,
+              "grammar": 0.8,
+              "mixed": 0.52,
+              "none": 0.9,
+              "spelling": 0.7636363636363637
+            },
+            "count_by_error_type": {
+              "abbreviation": 15,
+              "casing_punct": 25,
+              "grammar": 60,
+              "mixed": 25,
+              "none": 20,
+              "spelling": 55
+            },
+            "exact_by_style": {
+              "formal": 0.781021897810219,
+              "informal": 0.5873015873015873
+            }
+          },
+          "detector": {
+            "tok_precision": 0.6074766355140186,
+            "tok_recall": 0.7262569832402235,
+            "tok_f1": 0.6615776081424936,
+            "oov_error_recall": 0.9821428571428571,
+            "oov_error_count": 56,
+            "realword_error_recall": 0.6097560975609756,
+            "realword_error_count": 123
+          }
+        },
+        "test_hard_clean": {
+          "e2e_preserve": {
+            "n": 100,
+            "sent_precision": 0.0,
+            "sent_recall": 0.0,
+            "sent_f1": 0.0,
+            "tok_precision": 0.0,
+            "tok_recall": 0.0,
+            "tok_f1": 0.0,
+            "edit_precision": 0.0,
+            "edit_recall": 0.0,
+            "edit_f05": 0.0,
+            "cer_before": 0.0,
+            "cer_after": 0.009269356597600873,
+            "wer_before": 0.0,
+            "wer_after": 0.0314540059347181,
+            "exact_match": 0.66,
+            "exact_match_input": 1.0,
+            "clean_sentences": 100,
+            "clean_kept_rate": 0.66,
+            "overcorrected_clean": 34,
+            "expressive_tokens_lost": 0,
+            "exact_by_error_type": {
+              "none": 0.66
+            },
+            "count_by_error_type": {
+              "none": 100
+            },
+            "exact_by_style": {
+              "formal": 0.7402597402597403,
+              "informal": 0.391304347826087
+            }
+          },
+          "detector": {
+            "tok_precision": 0.0,
+            "tok_recall": 0.0,
+            "tok_f1": 0.0,
+            "oov_error_recall": null,
+            "oov_error_count": 0,
+            "realword_error_recall": null,
+            "realword_error_count": 0
+          }
+        }
+      }
+    }
+  }
+}

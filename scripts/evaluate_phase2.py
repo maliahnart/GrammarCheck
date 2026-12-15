@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from evaluate import compute_metrics
 from experimental_core.engine import apply_edits
+from experimental_phase2.cbow_context import CBOWContextIndex, HybridContextIndex
 from experimental_phase2.context import ContextIndex
 from experimental_phase2.engine import Phase2Corrector, Phase2Policy
 from vn_text import eval_form
@@ -213,6 +214,65 @@ def run_test(engine, config):
                                "end_to_end": end_to_end,
                                "end_to_end_accuracy": sum(r["correct"] for r in end_to_end) / len(end_to_end),
                                "end_to_end_no_context_accuracy": sum(r["no_context_correct"] for r in end_to_end) / len(end_to_end)}
+
+    # So sánh mở rộng: Không ngữ cảnh vs TF-IDF vs CBOW vs Kết hợp (TF-IDF + CBOW) trên toàn bộ lưới omega.
+    cbow_model_path = ROOT / "models/cbow_lm.pt"
+    if cbow_model_path.exists():
+        print("Running Phase 2 TF-IDF vs CBOW comparison on 15 dev / 50 test pairs...", flush=True)
+        dev_rows = read_rows(ROOT / "data/experimental/phase2/context_dev.jsonl")
+        cbow_idx = CBOWContextIndex.build(ROOT / config["corpus"], cbow_model_path, config["index"])
+        hybrid_idx = HybridContextIndex(engine.context_index, cbow_idx, alpha_cbow=0.25)
+
+        def eval_context_backend(name, idx_obj):
+            eng = Phase2Corrector(engine.model, engine.lexicon, config, idx_obj)
+            dev_grid = []
+            for w in config["context_weight_grid"]:
+                r_dev = probe_ranking(eng, dev_rows, w)
+                dev_grid.append({"weight": w, "accuracy": r_dev["accuracy"],
+                                 "contrast_pairs_both_correct": r_dev["contrast_pairs_both_correct"],
+                                 "n_contrast_pairs": r_dev["n_contrast_pairs"]})
+            best_w = max(dev_grid, key=lambda x: (x["accuracy"], -x["weight"]))["weight"]
+            test_grid = []
+            for w in config["context_weight_grid"]:
+                r_tst = probe_ranking(eng, probes, w)
+                test_grid.append({"weight": w, "accuracy": r_tst["accuracy"],
+                                  "contrast_pairs_both_correct": r_tst["contrast_pairs_both_correct"],
+                                  "n_contrast_pairs": r_tst["n_contrast_pairs"]})
+            frozen_test = probe_ranking(eng, probes, best_w)
+            pol = Phase2Policy(realword_margin=policy.realword_margin,
+                               context_weight=best_w,
+                               promotion_margin=policy.promotion_margin)
+            e2e = [eng.correct(row["input"], previous=row["previous"], following=row["next"], policy=pol)
+                   for row in probes]
+            e2e_acc = sum(eval_form(r["output"]) == eval_form(row["target"]) for r, row in zip(e2e, probes)) / len(probes)
+            print(f"  [{name:<14}] dev_best_w={best_w} test_rank={frozen_test['accuracy']:.4f} "
+                  f"pairs={frozen_test['contrast_pairs_both_correct']}/{frozen_test['n_contrast_pairs']} "
+                  f"e2e={e2e_acc:.4f}", flush=True)
+            return {
+                "frozen_weight": best_w,
+                "dev_grid": dev_grid,
+                "test_grid": test_grid,
+                "frozen_test_ranking": {k: v for k, v in frozen_test.items() if k != "predictions"},
+                "end_to_end_accuracy": e2e_acc,
+            }
+
+        comp = {
+            "n_dev": len(dev_rows),
+            "n_test": len(probes),
+            "omega_grid": config["context_weight_grid"],
+            "no_context": {
+                "ranking_accuracy": without_context["accuracy"],
+                "contrast_pairs_both_correct": without_context["contrast_pairs_both_correct"],
+                "n_contrast_pairs": without_context["n_contrast_pairs"],
+                "end_to_end_accuracy": summary["context_test"]["end_to_end_no_context_accuracy"],
+            },
+            "tfidf": eval_context_backend("tfidf", engine.context_index),
+            "cbow": eval_context_backend("cbow", cbow_idx),
+            "tfidf_cbow": eval_context_backend("tfidf+cbow", hybrid_idx),
+        }
+        write_json(ROOT / "outputs/metrics/phase2_cbow_vs_tfidf.json", comp)
+        summary["cbow_vs_tfidf_comparison"] = comp
+
     summary["original_files"] = immutable_check()
     write_json(OUT / "evaluation.json", summary)
     print("Context ranking accuracy:", without_context["accuracy"], "->", with_context["accuracy"], flush=True)

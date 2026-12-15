@@ -1,0 +1,61 @@
+{
+  "test_independent_real": {
+    "n": 200,
+    "by_error_type": {
+      "spelling": 55,
+      "none": 20,
+      "casing_punct": 25,
+      "abbreviation": 15,
+      "grammar": 60,
+      "mixed": 25
+    },
+    "by_grammar_subtype": {
+      "dup_function_word": 10,
+      "redundant_conjunction": 10,
+      "wrong_conj_pair": 10,
+      "redundant_plural_passive": 10,
+      "punct_spacing": 10,
+      "casing_sentence_punct": 10
+    },
+    "by_style": {
+      "informal": 63,
+      "formal": 137
+    },
+    "exact_norm_key_overlap": 0,
+    "max_5gram_overlap": 0.3333
+  },
+  "test_hard_clean": {
+    "n": 100,
+    "by_category": {
+      "acronyms_codes": 20,
+      "proper_nouns": 20,
+      "technical_terms": 20,
+      "rare_words_reduplications": 20,
+      "expressive_informal": 20
+    },
+    "by_style": {
+      "formal": 77,
+      "informal": 23
+    },
+    "exact_norm_key_overlap": 0,
+    "max_5gram_overlap": 0.3846
+  },
+  "phase2_context": {
+    "dev_sentences": 30,
+    "dev_pairs": 15,
+    "test_sentences": 100,
+    "test_pairs": 50,
+    "omega_grid": [
+      0.0,
+      2.0,
+      4.0,
+      8.0,
+      16.0,
+      32.0,
+      64.0,
+      128.0,
+      256.0,
+      512.0
+    ]
+  }
+}

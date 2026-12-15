@@ -16,7 +16,7 @@
     <details id="settings"><summary>Kết nối & tùy chọn</summary>
       <label>Địa chỉ API <input id="endpoint" type="url" value="http://127.0.0.1:8000" placeholder="https://api.example.com"></label>
       <label>API key (nếu có) <input id="api-key" type="password" autocomplete="off"></label>
-      <label>Mô hình <select id="model"><option value="ml">ML Baseline</option><option value="bilstm">BiLSTM + Attention</option><option value="transformer">Transformer ViT5</option></select></label>
+      <label>Mô hình <select id="model"><option value="hybrid" selected>Hybrid (ViT5 + Luật ML)</option><option value="ml">ML Baseline</option><option value="bilstm">BiLSTM + Attention</option><option value="transformer">Transformer ViT5</option></select></label>
       <label class="check"><input id="preserve" type="checkbox" checked>Bảo toàn văn phong</label>
       <label class="check"><input id="abbrev" type="checkbox">Mở rộng viết tắt</label>
       <label>Thuật ngữ giữ nguyên (mỗi dòng một mục)<textarea id="terms" rows="2" placeholder="Tên riêng, tên sản phẩm…"></textarea></label>

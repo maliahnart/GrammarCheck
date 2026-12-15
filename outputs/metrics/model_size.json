@@ -1,8 +1,8 @@
 {
   "ml": {
-    "file_mb": 7.585051,
+    "file_mb": 7.609807,
     "params": null,
-    "note": "34183 âm tiết, 269030 bigram, LR 14205 trọng số"
+    "note": "34183 âm tiết, 269028 bigram, LR 14205 trọng số"
   },
   "bilstm": {
     "file_mb": 23.654472,
@@ -11,6 +11,10 @@
   },
   "transformer": {
     "file_mb": 903.840441,
+    "params": 225950976
+  },
+  "hybrid": {
+    "file_mb": 911.450248,
     "params": 225950976
   }
 }

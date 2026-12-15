@@ -32,6 +32,13 @@ def model_revision(name, model):
         path = ROOT / "models" / ("ml_baseline.pkl" if name == "ml" else "bilstm_attention.pt")
         stat = path.stat()
         return "sha256:" + checkpoint_hash(str(path), stat.st_mtime_ns, stat.st_size)
+    if name == "hybrid":
+        ml_path = ROOT / "models/ml_baseline.pkl"
+        stat = ml_path.stat()
+        ml_rev = checkpoint_hash(str(ml_path), stat.st_mtime_ns, stat.st_size)[:12]
+        t_cfg = getattr(getattr(getattr(model, "transformer", None), "model", None), "config", None)
+        t_rev = getattr(t_cfg, "_commit_hash", None) or "unknown"
+        return f"hybrid:{t_rev}+{ml_rev}"
     config = getattr(getattr(model, "model", None), "config", None)
     return getattr(config, "_commit_hash", None) or "unknown"
 

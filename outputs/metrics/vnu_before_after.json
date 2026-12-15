@@ -1,0 +1,206 @@
+{
+  "before_checkpoint_sha256": "4aa4973767775ab6cbb440c32230f5cccc4b4153c9016ceca65a8fd30a7d28c9",
+  "after_checkpoint_sha256": "b6f0db111f455fb7df9251c49daf7c10733f952d8c74160a2931cb8f5f6b6440",
+  "sets": {
+    "test": {
+      "ml_before": {
+        "wer_after": 0.040103721601791556,
+        "exact_match": 0.514216575922565,
+        "clean_kept_rate": 0.7854671280276817
+      },
+      "ml_after": {
+        "wer_after": 0.04030998615080885,
+        "exact_match": 0.514821536600121,
+        "clean_kept_rate": 0.7889273356401384
+      },
+      "hybrid_after": {
+        "wer_after": 0.031028081445030498,
+        "exact_match": 0.6025408348457351,
+        "clean_kept_rate": 0.8858131487889274
+      }
+    },
+    "test_vsec": {
+      "ml_before": {
+        "wer_after": 0.02053227360308285,
+        "exact_match": 0.538,
+        "clean_kept_rate": 0.81
+      },
+      "ml_after": {
+        "wer_after": 0.01941835260115607,
+        "exact_match": 0.553,
+        "clean_kept_rate": 0.845
+      },
+      "hybrid_after": {
+        "wer_after": 0.01478203275529865,
+        "exact_match": 0.64,
+        "clean_kept_rate": 0.925
+      }
+    },
+    "test_real": {
+      "ml_before": {
+        "wer_after": 0.024701873935264053,
+        "exact_match": 0.7263157894736842,
+        "clean_kept_rate": 0.775
+      },
+      "ml_after": {
+        "wer_after": 0.020442930153321975,
+        "exact_match": 0.7578947368421053,
+        "clean_kept_rate": 0.775
+      },
+      "hybrid_after": {
+        "wer_after": 0.017035775127768313,
+        "exact_match": 0.8,
+        "clean_kept_rate": 0.95
+      }
+    },
+    "test_independent_real": {
+      "ml_before": {
+        "wer_after": 0.03171370381146348,
+        "exact_match": 0.605,
+        "clean_kept_rate": 0.8888888888888888
+      },
+      "ml_after": {
+        "wer_after": 0.01803898748908932,
+        "exact_match": 0.76,
+        "clean_kept_rate": 0.8888888888888888
+      },
+      "hybrid_after": {
+        "wer_after": 0.009892347977887692,
+        "exact_match": 0.865,
+        "clean_kept_rate": 1.0
+      }
+    },
+    "test_hard_clean": {
+      "ml_before": {
+        "wer_after": 0.035014836795252226,
+        "exact_match": 0.62,
+        "clean_kept_rate": 0.62
+      },
+      "ml_after": {
+        "wer_after": 0.02967359050445104,
+        "exact_match": 0.69,
+        "clean_kept_rate": 0.69
+      },
+      "hybrid_after": {
+        "wer_after": 0.006528189910979229,
+        "exact_match": 0.91,
+        "clean_kept_rate": 0.91
+      }
+    }
+  },
+  "hard_clean_by_category": {
+    "ml_before": {
+      "acronyms_codes": {
+        "kept": 14,
+        "total": 20,
+        "rate": 0.7
+      },
+      "expressive_informal": {
+        "kept": 9,
+        "total": 20,
+        "rate": 0.45
+      },
+      "proper_nouns": {
+        "kept": 18,
+        "total": 20,
+        "rate": 0.9
+      },
+      "rare_words_reduplications": {
+        "kept": 6,
+        "total": 20,
+        "rate": 0.3
+      },
+      "technical_terms": {
+        "kept": 15,
+        "total": 20,
+        "rate": 0.75
+      }
+    },
+    "ml_after": {
+      "acronyms_codes": {
+        "kept": 20,
+        "total": 20,
+        "rate": 1.0
+      },
+      "expressive_informal": {
+        "kept": 9,
+        "total": 20,
+        "rate": 0.45
+      },
+      "proper_nouns": {
+        "kept": 19,
+        "total": 20,
+        "rate": 0.95
+      },
+      "rare_words_reduplications": {
+        "kept": 6,
+        "total": 20,
+        "rate": 0.3
+      },
+      "technical_terms": {
+        "kept": 15,
+        "total": 20,
+        "rate": 0.75
+      }
+    },
+    "hybrid_after": {
+      "acronyms_codes": {
+        "kept": 19,
+        "total": 20,
+        "rate": 0.95
+      },
+      "expressive_informal": {
+        "kept": 14,
+        "total": 20,
+        "rate": 0.7
+      },
+      "proper_nouns": {
+        "kept": 20,
+        "total": 20,
+        "rate": 1.0
+      },
+      "rare_words_reduplications": {
+        "kept": 19,
+        "total": 20,
+        "rate": 0.95
+      },
+      "technical_terms": {
+        "kept": 17,
+        "total": 20,
+        "rate": 0.85
+      }
+    }
+  },
+  "probes": [
+    {
+      "input": "Calhoun đã đổi tdên VNU thành Học viện Khoa học Tự nhiên năm 2007",
+      "ml_before": "Calhoun đã đổi tên NỮ thành Học viện Khoa học Tự nhiên năm 2007",
+      "ml_after": "Calhoun đã đổi tên VNU thành Học viện Khoa học Tự nhiên năm 2007",
+      "hybrid_after": "Calhoun đã đổi tên VNU thành Học viện Khoa học Tự nhiên năm 2007"
+    },
+    {
+      "input": "Sinh viên VNU tham gia cuộc thi nghiên cứu khoa học cấp bộ năm 2026.",
+      "ml_before": "Sinh viên NỮ tham gia cuộc thi nghiên cứu khoa học cấp bộ năm 2026.",
+      "ml_after": "Sinh viên VNU tham gia cuộc thi nghiên cứu khoa học cấp bộ năm 2026.",
+      "hybrid_after": "Sinh viên VNU tham gia cuộc thi nghiên cứu khoa học cấp bộ năm 2026."
+    },
+    {
+      "input": "Tài liệu kỹ thuật ghi chú trạng thái cập nhật là TBA trước ngày 15/12.",
+      "ml_before": "Tài liệu kỹ thuật ghi chú trạng thái cập nhật là BÀ trước ngày 15/12.",
+      "ml_after": "Tài liệu kỹ thuật ghi chú trạng thái cập nhật là TBA trước ngày 15/12.",
+      "hybrid_after": "Tài liệu kỹ thuật ghi chú trạng thái cập nhật là TBA trước ngày 15/12."
+    },
+    {
+      "input": "Hệ thống NLP sử dụng API chuẩn REST qua giao thức HTTP và định dạng JSON.",
+      "ml_before": "Hệ thống NẠP sử dụng API chuẩn WEST qua giao thức HTTP và định dạng SƠN.",
+      "ml_after": "Hệ thống NLP sử dụng API chuẩn REST qua giao thức HTTP và định dạng JSON.",
+      "hybrid_after": "Hệ thống NLP sử dụng API chuẩn REST qua giao thức HTTP và định dạng JSON."
+    },
+    {
+      "input": "Nhà máy đạt chứng nhận chất lượng ISO-9001 và tiêu chuẩn an toàn ISO 27001.",
+      "ml_before": "Nhà máy đạt chứng nhận chất lượng ISO-9001 và tiêu chuẩn an toàn ISO 27001.",
+      "ml_after": "Nhà máy đạt chứng nhận chất lượng ISO-9001 và tiêu chuẩn an toàn ISO 27001.",
+      "hybrid_after": "Nhà máy đạt chứng nhận chất lượng ISO-9001 và tiêu chuẩn an toàn ISO 27001."
+    }
+  ]
+}

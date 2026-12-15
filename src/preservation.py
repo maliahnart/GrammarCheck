@@ -23,8 +23,10 @@ import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from vn_text import (ABBREVIATIONS, DUPLICABLE_FUNCTION_WORDS, REDUNDANT_AFTER, VALID_REDUPLICATIONS,
-                     edit_distance, is_protected, is_word, remove_diacritics, tokenize_with_spans)
+from vn_text import (ABBREVIATIONS, DUPLICABLE_FUNCTION_WORDS, REDUNDANT_AFTER, REDUNDANT_PASSIVE,
+                     REDUNDANT_PLURAL, VALID_REDUPLICATIONS, abbrev_candidates, edit_distance,
+                     is_all_caps_sentence, is_protected, is_protected_entity, is_word,
+                     remove_diacritics, tokenize_with_spans)
 
 ROOT = Path(__file__).resolve().parents[1]
 _VOCAB: set[str] | None = None
@@ -115,7 +117,7 @@ def classify(src: list[str], out: list[str]) -> str:
         return "punctuation"
     if s.lower() == o.lower():
         return "casing"
-    if len(src) == 1 and ABBREVIATIONS.get(s.lower()) == o.lower():
+    if len(src) == 1 and o.lower() in abbrev_candidates(s):
         return "abbreviation"
     if len(src) == len(out) and remove_diacritics(s.lower()) == remove_diacritics(o.lower()):
         return "diacritic"
@@ -123,7 +125,7 @@ def classify(src: list[str], out: list[str]) -> str:
         return "phonetic"
     if s.replace(" ", "").lower() == o.replace(" ", "").lower():
         return "spacing"
-    if {s.lower(), o.lower()} == {"nhưng", "nên"}:
+    if {s.lower(), o.lower()} in ({"nhưng", "nên"}, {"nhưng", "thì"}, {"nhưng", "mà"}):
         return "grammar"
     return "spelling"
 
@@ -141,10 +143,12 @@ def _lm_prefers(lm, left: str, right: str, old: str, new: str, margin: float) ->
 
 def _judge(src: list[str], out: list[str], nbr_src: tuple[str, str], kind: str, vocab: set[str],
            normalize_abbrev: bool, ctx: tuple[str, str] = ("<s>", "</s>"), lm=None,
-           lm_margin: float = 0.0) -> tuple[bool, str]:
+           lm_margin: float = 0.0, all_caps_sent: bool = False) -> tuple[bool, str]:
     """Quyết định chấp nhận một phép sửa. Trả về (chấp nhận?, lý do nếu từ chối)."""
     if any(is_protected(t) for t in src) and kind != "casing":
         return False, "Giữ nguyên từ biểu cảm / emoticon"
+    if any(is_protected_entity(t, all_caps_sent) for t in src):
+        return False, "Bảo vệ chữ viết tắt in hoa / mã có chữ số / tên kỹ thuật"
     if kind == "casing":
         if any(a != b and a[:1].isupper() and not b[:1].isupper() for a, b in zip(src, out)):
             return False, "Không hạ chữ hoa của câu gốc"
@@ -160,7 +164,11 @@ def _judge(src: list[str], out: list[str], nbr_src: tuple[str, str], kind: str, 
         prev_src, next_src = nbr_src
         w = low_src[0] if len(src) == 1 else None
         if w and (w in DUPLICABLE_FUNCTION_WORDS and w not in VALID_REDUPLICATIONS and w in (prev_src, next_src)
-                  or w in REDUNDANT_AFTER.get(prev_src, ())):
+                  or w in REDUNDANT_AFTER.get(prev_src, ())
+                  or next_src in REDUNDANT_AFTER.get(w, ())
+                  or w in REDUNDANT_PLURAL.get(prev_src, ())
+                  or w in REDUNDANT_PASSIVE.get(next_src, ())
+                  or (w == "tuy" and prev_src == "dù")):
             return True, ""
         return False, "Không tự ý xoá từ"
     if kind == "insertion":
@@ -188,7 +196,7 @@ def _judge(src: list[str], out: list[str], nbr_src: tuple[str, str], kind: str, 
     return (True, "") if ok else (False, "Thay đổi lớn so với từ gốc - chỉ đưa ra gợi ý")
 
 
-def _align(st: list[str], ot: list[str]) -> list[tuple[int, int, int, int]]:
+def _align(st: list[str], ot: list[str], all_caps_sent: bool = False) -> list[tuple[int, int, int, int]]:
     """Căn chỉnh token theo khoá không dấu + chữ thường (để "me" khớp "mẹ"), trả về các đơn vị
     (i1, i2, j1, j2). Đoạn thay thế cùng độ dài được tách 1-1; dấu câu ở biên được tách riêng."""
     def key(t):
@@ -200,7 +208,7 @@ def _align(st: list[str], ot: list[str]) -> list[tuple[int, int, int, int]]:
             units += [(i1 + k, i1 + k + 1, j1 + k, j1 + k + 1) for k in range(i2 - i1)]
             continue
         tail = []
-        if any(is_protected(t) for t in st[i1:i2]):  # không tách quanh emoticon (":D" -> "gớm :")
+        if any(is_protected(t) or is_protected_entity(t, all_caps_sent) for t in st[i1:i2]):
             units.append((i1, i2, j1, j2))
             continue
         # Tách dấu câu thêm/bớt ở cuối và đầu đoạn để không gộp vào phép sửa từ.
@@ -223,8 +231,13 @@ def _split_abbrev(st, ot, i1, i2, j1, j2):
     -> k token đích, dựa vào bảng viết tắt. Trả về None nếu không tách được trọn vẹn."""
     units, j = [], j1
     for i in range(i1, i2):
-        exp = ABBREVIATIONS.get(st[i].lower(), "").split()
-        n = len(exp) if exp and [t.lower() for t in ot[j:j + len(exp)]] == exp else 1
+        matched_len = None
+        cands = sorted((c.split() for c in abbrev_candidates(st[i])), key=len, reverse=True)
+        for exp in cands:
+            if j + len(exp) <= j2 and [t.lower() for t in ot[j:j + len(exp)]] == exp:
+                matched_len = len(exp)
+                break
+        n = matched_len if matched_len is not None else 1
         if j + n > j2:
             return None
         units.append((i, i + 1, j, j + n))
@@ -244,7 +257,8 @@ def preserve(src_text: str, out_text: str, normalize_abbrev: bool = True, vocab:
     S = tokenize_with_spans(src_text)
     O = tokenize_with_spans(out_text)
     st, ot = [t for t, _, _ in S], [t for t, _, _ in O]
-    units = _align(st, ot)
+    all_caps_sent = is_all_caps_sentence(st)
+    units = _align(st, ot, all_caps_sent=all_caps_sent)
 
     pieces: list[tuple[str, str]] = []  # (khoảng trắng trước, token)
     edits: list[Edit] = []
@@ -265,7 +279,8 @@ def preserve(src_text: str, out_text: str, normalize_abbrev: bool = True, vocab:
         # Ngữ cảnh trái/phải lấy từ câu đã sửa (các từ lân cận đã được sửa).
         ctx = (ot[j1 - 1].lower() if j1 > 0 else "<s>", ot[j2].lower() if j2 < len(ot) else "</s>")
         if strict:
-            ok, reason = _judge(src, out, nbr_src, kind, vocab, normalize_abbrev, ctx, lm, lm_margin)
+            ok, reason = _judge(src, out, nbr_src, kind, vocab, normalize_abbrev, ctx, lm, lm_margin,
+                                all_caps_sent=all_caps_sent)
         elif not normalize_abbrev and any(t.lower() in ABBREVIATIONS for t in src):
             ok, reason = False, "Đã tắt chuẩn hoá viết tắt"
         else:

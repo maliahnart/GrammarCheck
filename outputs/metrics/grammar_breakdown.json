@@ -1,0 +1,242 @@
+{
+  "subtypes": {
+    "dup_function_word": {
+      "ml": 0.8,
+      "bilstm": 0.8,
+      "transformer": 0.0,
+      "hybrid": 0.9
+    },
+    "redundant_conjunction": {
+      "ml": 0.7,
+      "bilstm": 0.2,
+      "transformer": 0.0,
+      "hybrid": 0.9
+    },
+    "wrong_conj_pair": {
+      "ml": 0.9,
+      "bilstm": 0.0,
+      "transformer": 0.0,
+      "hybrid": 1.0
+    },
+    "redundant_plural_passive": {
+      "ml": 1.0,
+      "bilstm": 0.0,
+      "transformer": 0.0,
+      "hybrid": 1.0
+    },
+    "punct_spacing": {
+      "ml": 0.8,
+      "bilstm": 0.0,
+      "transformer": 0.0,
+      "hybrid": 0.9
+    },
+    "casing_sentence_punct": {
+      "ml": 0.8,
+      "bilstm": 0.8,
+      "transformer": 0.0,
+      "hybrid": 0.8
+    }
+  },
+  "models": {
+    "ml": {
+      "dup_function_word": {
+        "n": 10,
+        "exact_match": 0.8,
+        "exact_match_raw": 0.8,
+        "wer_before": 0.0641025641025641,
+        "wer_after": 0.01282051282051282,
+        "edit_f05": 0.8999999999999999
+      },
+      "redundant_conjunction": {
+        "n": 10,
+        "exact_match": 0.7,
+        "exact_match_raw": 0.7,
+        "wer_before": 0.0625,
+        "wer_after": 0.025,
+        "edit_f05": 0.7758620689655173
+      },
+      "wrong_conj_pair": {
+        "n": 10,
+        "exact_match": 0.9,
+        "exact_match_raw": 0.9,
+        "wer_before": 0.057803468208092484,
+        "wer_after": 0.005780346820809248,
+        "edit_f05": 0.9259259259259258
+      },
+      "redundant_plural_passive": {
+        "n": 10,
+        "exact_match": 1.0,
+        "exact_match_raw": 1.0,
+        "wer_before": 0.06097560975609756,
+        "wer_after": 0.0,
+        "edit_f05": 1.0
+      },
+      "punct_spacing": {
+        "n": 10,
+        "exact_match": 0.8,
+        "exact_match_raw": 0.8,
+        "wer_before": 0.01744186046511628,
+        "wer_after": 0.011627906976744186,
+        "edit_f05": 0.5263157894736842
+      },
+      "casing_sentence_punct": {
+        "n": 10,
+        "exact_match": 0.8,
+        "exact_match_raw": 0.8,
+        "wer_before": 0.14285714285714285,
+        "wer_after": 0.01948051948051948,
+        "edit_f05": 0.9405940594059407
+      }
+    },
+    "bilstm": {
+      "dup_function_word": {
+        "n": 10,
+        "exact_match": 0.8,
+        "exact_match_raw": 0.8,
+        "wer_before": 0.0641025641025641,
+        "wer_after": 0.01282051282051282,
+        "edit_f05": 0.9523809523809523
+      },
+      "redundant_conjunction": {
+        "n": 10,
+        "exact_match": 0.2,
+        "exact_match_raw": 0.2,
+        "wer_before": 0.0625,
+        "wer_after": 0.05625,
+        "edit_f05": 0.576923076923077
+      },
+      "wrong_conj_pair": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.057803468208092484,
+        "wer_after": 0.057803468208092484,
+        "edit_f05": 0.0
+      },
+      "redundant_plural_passive": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.06097560975609756,
+        "wer_after": 0.06097560975609756,
+        "edit_f05": 0.0
+      },
+      "punct_spacing": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.01744186046511628,
+        "wer_after": 0.01744186046511628,
+        "edit_f05": 0.0
+      },
+      "casing_sentence_punct": {
+        "n": 10,
+        "exact_match": 0.8,
+        "exact_match_raw": 0.8,
+        "wer_before": 0.14285714285714285,
+        "wer_after": 0.01948051948051948,
+        "edit_f05": 0.9523809523809524
+      }
+    },
+    "transformer": {
+      "dup_function_word": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.0641025641025641,
+        "wer_after": 0.0641025641025641,
+        "edit_f05": 0.0
+      },
+      "redundant_conjunction": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.0625,
+        "wer_after": 0.06875,
+        "edit_f05": 0.0
+      },
+      "wrong_conj_pair": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.057803468208092484,
+        "wer_after": 0.057803468208092484,
+        "edit_f05": 0.0
+      },
+      "redundant_plural_passive": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.06097560975609756,
+        "wer_after": 0.06097560975609756,
+        "edit_f05": 0.0
+      },
+      "punct_spacing": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.01744186046511628,
+        "wer_after": 0.023255813953488372,
+        "edit_f05": 0.0
+      },
+      "casing_sentence_punct": {
+        "n": 10,
+        "exact_match": 0.0,
+        "exact_match_raw": 0.0,
+        "wer_before": 0.14285714285714285,
+        "wer_after": 0.14285714285714285,
+        "edit_f05": 0.0
+      }
+    },
+    "hybrid": {
+      "dup_function_word": {
+        "n": 10,
+        "exact_match": 0.9,
+        "exact_match_raw": 0.9,
+        "wer_before": 0.0641025641025641,
+        "wer_after": 0.00641025641025641,
+        "edit_f05": 0.9782608695652175
+      },
+      "redundant_conjunction": {
+        "n": 10,
+        "exact_match": 0.9,
+        "exact_match_raw": 0.9,
+        "wer_before": 0.0625,
+        "wer_after": 0.00625,
+        "edit_f05": 0.9259259259259258
+      },
+      "wrong_conj_pair": {
+        "n": 10,
+        "exact_match": 1.0,
+        "exact_match_raw": 1.0,
+        "wer_before": 0.057803468208092484,
+        "wer_after": 0.0,
+        "edit_f05": 1.0
+      },
+      "redundant_plural_passive": {
+        "n": 10,
+        "exact_match": 1.0,
+        "exact_match_raw": 1.0,
+        "wer_before": 0.06097560975609756,
+        "wer_after": 0.0,
+        "edit_f05": 1.0
+      },
+      "punct_spacing": {
+        "n": 10,
+        "exact_match": 0.9,
+        "exact_match_raw": 0.9,
+        "wer_before": 0.01744186046511628,
+        "wer_after": 0.005813953488372093,
+        "edit_f05": 0.6666666666666666
+      },
+      "casing_sentence_punct": {
+        "n": 10,
+        "exact_match": 0.8,
+        "exact_match_raw": 0.8,
+        "wer_before": 0.14285714285714285,
+        "wer_after": 0.012987012987012988,
+        "edit_f05": 0.9793814432989691
+      }
+    }
+  }
+}

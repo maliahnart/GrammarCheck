@@ -1,0 +1,19 @@
+{
+  "timestamp_utc": "2026-12-15T03:57:19.190566+00:00",
+  "os": "Windows-10-10.0.26300-SP0",
+  "python": "3.10.11",
+  "torch": "2.14.1+cu126",
+  "cuda_available": true,
+  "cuda_version": "12.6",
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "transformers": "5.20.2",
+  "sklearn": "1.7.2",
+  "git_head": "5b465e9964b1632599a4d1861cf9438d28026cd7",
+  "checkpoints": {
+    "ml_baseline_sha256": "b6f0db111f455fb7df9251c49daf7c10733f952d8c74160a2931cb8f5f6b6440",
+    "bilstm_attention_sha256": "83d624e7dc341bdaffb21f81f78a8422ae6eb4cfbeb34ee8920ce2d5be66a61a",
+    "cbow_lm_sha256": "f5154ac536b33e81a18999d5f313153190ed4f7ceb393a8d4abcf5be21d9008f",
+    "vit5_model_name": "nrl-ai/vn-spell-correction-base",
+    "vit5_commit_hash": "ba1e57fc3bacdfb22bfa20b19db7182a6d1b0b6b"
+  }
+}

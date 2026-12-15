@@ -1,0 +1,9 @@
+model,variant,sent_precision,sent_recall,sent_f1,tok_precision,tok_recall,tok_f1,edit_f05,cer_before,cer_after,wer_before,wer_after,exact_match,clean_kept_rate,overcorrected_clean,expressive_tokens_lost
+ML Baseline (TF-IDF + LogReg + n-gram),raw,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00886041439476554,0.0,0.02967359050445104,0.69,0.69,31,0
+ML Baseline (TF-IDF + LogReg + n-gram),preserve,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00886041439476554,0.0,0.02967359050445104,0.69,0.69,31,0
+BiLSTM + Attention (char Seq2Seq),raw,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.006406761177753544,0.0,0.022551928783382788,0.77,0.77,23,5
+BiLSTM + Attention (char Seq2Seq),preserve,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0024536532170119957,0.0,0.008902077151335312,0.88,0.88,12,0
+"Pre-trained Transformer (ViT5, nrl-ai)",raw,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.005043620501635769,0.0,0.016023738872403562,0.83,0.83,17,5
+"Pre-trained Transformer (ViT5, nrl-ai)",preserve,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0014994547437295529,0.0,0.004747774480712166,0.93,0.93,7,0
+Hybrid (ViT5 + Luật ML + Bảo toàn),raw,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0027262813522355507,0.0,0.008902077151335312,0.91,0.91,9,0
+Hybrid (ViT5 + Luật ML + Bảo toàn),preserve,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0019083969465648854,0.0,0.006528189910979229,0.91,0.91,9,0

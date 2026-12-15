@@ -1,0 +1,447 @@
+{
+  "checkpoint_sha256": "4aa4973767775ab6cbb440c32230f5cccc4b4153c9016ceca65a8fd30a7d28c9",
+  "sets": {
+    "test": {
+      "raw": {
+        "n": 1653,
+        "sent_precision": 0.9555236728837877,
+        "sent_recall": 0.9765395894428153,
+        "sent_f1": 0.965917331399565,
+        "tok_precision": 0.9236610711430855,
+        "tok_recall": 0.9163362410785091,
+        "tok_f1": 0.919984076433121,
+        "edit_precision": 0.709027996225228,
+        "edit_recall": 0.7380484610347086,
+        "edit_f05": 0.7146480659480026,
+        "cer_before": 0.04771191950026852,
+        "cer_after": 0.013461375392181802,
+        "wer_before": 0.1551404072251525,
+        "wer_after": 0.03895453340012376,
+        "exact_match": 0.5263157894736842,
+        "exact_match_input": 0.17483363581367212,
+        "clean_sentences": 289,
+        "clean_kept_rate": 0.7854671280276817,
+        "overcorrected_clean": 62,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "abbreviation": 0.6428571428571429,
+          "mixed": 0.4434931506849315,
+          "none": 0.7854671280276817,
+          "spelling": 0.489556135770235
+        },
+        "count_by_error_type": {
+          "abbreviation": 14,
+          "mixed": 584,
+          "none": 289,
+          "spelling": 766
+        },
+        "exact_by_style": {
+          "formal": 0.5269770879526977,
+          "informal": 0.5233333333333333
+        }
+      },
+      "preserve": {
+        "n": 1653,
+        "sent_precision": 0.9552992069214131,
+        "sent_recall": 0.9714076246334311,
+        "sent_f1": 0.9632860777898946,
+        "tok_precision": 0.9250656433043829,
+        "tok_recall": 0.9080095162569389,
+        "tok_f1": 0.9164582291145572,
+        "edit_precision": 0.7065735154017149,
+        "edit_recall": 0.7285527177472167,
+        "edit_f05": 0.7108626198083068,
+        "cer_before": 0.04771191950026852,
+        "cer_after": 0.014443596483789818,
+        "wer_before": 0.1551404072251525,
+        "wer_after": 0.040103721601791556,
+        "exact_match": 0.514216575922565,
+        "exact_match_input": 0.17483363581367212,
+        "clean_sentences": 289,
+        "clean_kept_rate": 0.7854671280276817,
+        "overcorrected_clean": 62,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "abbreviation": 0.6428571428571429,
+          "mixed": 0.410958904109589,
+          "none": 0.7854671280276817,
+          "spelling": 0.48825065274151436
+        },
+        "count_by_error_type": {
+          "abbreviation": 14,
+          "mixed": 584,
+          "none": 289,
+          "spelling": 766
+        },
+        "exact_by_style": {
+          "formal": 0.5188470066518847,
+          "informal": 0.49333333333333335
+        }
+      }
+    },
+    "test_vsec": {
+      "raw": {
+        "n": 1000,
+        "sent_precision": 0.9432835820895522,
+        "sent_recall": 0.79,
+        "sent_f1": 0.8598639455782312,
+        "tok_precision": 0.7304250559284117,
+        "tok_recall": 0.6595959595959596,
+        "tok_f1": 0.6932059447983016,
+        "edit_precision": 0.620137299771167,
+        "edit_recall": 0.5778251599147122,
+        "edit_f05": 0.6111862877762743,
+        "cer_before": 0.00911266502332066,
+        "cer_after": 0.007574723134526795,
+        "wer_before": 0.03040703275529865,
+        "wer_after": 0.02053227360308285,
+        "exact_match": 0.538,
+        "exact_match_input": 0.2,
+        "clean_sentences": 200,
+        "clean_kept_rate": 0.81,
+        "overcorrected_clean": 38,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "none": 0.81,
+          "spelling": 0.47
+        },
+        "count_by_error_type": {
+          "none": 200,
+          "spelling": 800
+        },
+        "exact_by_style": {
+          "formal": 0.538
+        }
+      },
+      "preserve": {
+        "n": 1000,
+        "sent_precision": 0.9432835820895522,
+        "sent_recall": 0.79,
+        "sent_f1": 0.8598639455782312,
+        "tok_precision": 0.7304250559284117,
+        "tok_recall": 0.6595959595959596,
+        "tok_f1": 0.6932059447983016,
+        "edit_precision": 0.620137299771167,
+        "edit_recall": 0.5778251599147122,
+        "edit_f05": 0.6111862877762743,
+        "cer_before": 0.00911266502332066,
+        "cer_after": 0.007574723134526795,
+        "wer_before": 0.03040703275529865,
+        "wer_after": 0.02053227360308285,
+        "exact_match": 0.538,
+        "exact_match_input": 0.2,
+        "clean_sentences": 200,
+        "clean_kept_rate": 0.81,
+        "overcorrected_clean": 38,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "none": 0.81,
+          "spelling": 0.47
+        },
+        "count_by_error_type": {
+          "none": 200,
+          "spelling": 800
+        },
+        "exact_by_style": {
+          "formal": 0.538
+        }
+      }
+    },
+    "test_real": {
+      "raw": {
+        "n": 95,
+        "sent_precision": 0.847457627118644,
+        "sent_recall": 0.9090909090909091,
+        "sent_f1": 0.8771929824561402,
+        "tok_precision": 0.8461538461538461,
+        "tok_recall": 0.8888888888888888,
+        "tok_f1": 0.8669950738916256,
+        "edit_precision": 0.7752808988764045,
+        "edit_recall": 0.8414634146341463,
+        "edit_f05": 0.7876712328767123,
+        "cer_before": 0.047933532168726034,
+        "cer_after": 0.007669365146996165,
+        "wer_before": 0.09114139693356048,
+        "wer_after": 0.024701873935264053,
+        "exact_match": 0.7263157894736842,
+        "exact_match_input": 0.42105263157894735,
+        "clean_sentences": 40,
+        "clean_kept_rate": 0.775,
+        "overcorrected_clean": 9,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "abbreviation": 0.5882352941176471,
+          "casing_punct": 0.8333333333333334,
+          "context": 0.5,
+          "grammar": 0.875,
+          "mixed": 0.6,
+          "none": 0.775,
+          "spelling": 0.7692307692307693
+        },
+        "count_by_error_type": {
+          "abbreviation": 17,
+          "casing_punct": 6,
+          "context": 6,
+          "grammar": 8,
+          "mixed": 5,
+          "none": 40,
+          "spelling": 13
+        },
+        "exact_by_style": {
+          "formal": 0.8367346938775511,
+          "informal": 0.6086956521739131
+        }
+      },
+      "preserve": {
+        "n": 95,
+        "sent_precision": 0.847457627118644,
+        "sent_recall": 0.9090909090909091,
+        "sent_f1": 0.8771929824561402,
+        "tok_precision": 0.8461538461538461,
+        "tok_recall": 0.8888888888888888,
+        "tok_f1": 0.8669950738916256,
+        "edit_precision": 0.7752808988764045,
+        "edit_recall": 0.8414634146341463,
+        "edit_f05": 0.7876712328767123,
+        "cer_before": 0.047933532168726034,
+        "cer_after": 0.007669365146996165,
+        "wer_before": 0.09114139693356048,
+        "wer_after": 0.024701873935264053,
+        "exact_match": 0.7263157894736842,
+        "exact_match_input": 0.42105263157894735,
+        "clean_sentences": 40,
+        "clean_kept_rate": 0.775,
+        "overcorrected_clean": 9,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "abbreviation": 0.5882352941176471,
+          "casing_punct": 0.8333333333333334,
+          "context": 0.5,
+          "grammar": 0.875,
+          "mixed": 0.6,
+          "none": 0.775,
+          "spelling": 0.7692307692307693
+        },
+        "count_by_error_type": {
+          "abbreviation": 17,
+          "casing_punct": 6,
+          "context": 6,
+          "grammar": 8,
+          "mixed": 5,
+          "none": 40,
+          "spelling": 13
+        },
+        "exact_by_style": {
+          "formal": 0.8367346938775511,
+          "informal": 0.6086956521739131
+        }
+      }
+    },
+    "test_independent_real": {
+      "raw": {
+        "n": 200,
+        "sent_precision": 0.9801324503311258,
+        "sent_recall": 0.8554913294797688,
+        "sent_f1": 0.9135802469135803,
+        "tok_precision": 0.8565400843881856,
+        "tok_recall": 0.7837837837837838,
+        "tok_f1": 0.8185483870967742,
+        "edit_precision": 0.8087649402390438,
+        "edit_recall": 0.7518518518518519,
+        "edit_f05": 0.7967032967032968,
+        "cer_before": 0.04394847420265895,
+        "cer_after": 0.015430185299993111,
+        "wer_before": 0.0907768402676753,
+        "wer_after": 0.03171370381146348,
+        "exact_match": 0.605,
+        "exact_match_input": 0.135,
+        "clean_sentences": 27,
+        "clean_kept_rate": 0.8888888888888888,
+        "overcorrected_clean": 3,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "abbreviation": 0.7333333333333333,
+          "casing_punct": 0.56,
+          "grammar": 0.45,
+          "mixed": 0.28,
+          "none": 0.9,
+          "spelling": 0.8
+        },
+        "count_by_error_type": {
+          "abbreviation": 15,
+          "casing_punct": 25,
+          "grammar": 60,
+          "mixed": 25,
+          "none": 20,
+          "spelling": 55
+        },
+        "exact_by_style": {
+          "formal": 0.6058394160583942,
+          "informal": 0.6031746031746031
+        }
+      },
+      "preserve": {
+        "n": 200,
+        "sent_precision": 0.9801324503311258,
+        "sent_recall": 0.8554913294797688,
+        "sent_f1": 0.9135802469135803,
+        "tok_precision": 0.8565400843881856,
+        "tok_recall": 0.7837837837837838,
+        "tok_f1": 0.8185483870967742,
+        "edit_precision": 0.8087649402390438,
+        "edit_recall": 0.7518518518518519,
+        "edit_f05": 0.7967032967032968,
+        "cer_before": 0.04394847420265895,
+        "cer_after": 0.015430185299993111,
+        "wer_before": 0.0907768402676753,
+        "wer_after": 0.03171370381146348,
+        "exact_match": 0.605,
+        "exact_match_input": 0.135,
+        "clean_sentences": 27,
+        "clean_kept_rate": 0.8888888888888888,
+        "overcorrected_clean": 3,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "abbreviation": 0.7333333333333333,
+          "casing_punct": 0.56,
+          "grammar": 0.45,
+          "mixed": 0.28,
+          "none": 0.9,
+          "spelling": 0.8
+        },
+        "count_by_error_type": {
+          "abbreviation": 15,
+          "casing_punct": 25,
+          "grammar": 60,
+          "mixed": 25,
+          "none": 20,
+          "spelling": 55
+        },
+        "exact_by_style": {
+          "formal": 0.6058394160583942,
+          "informal": 0.6031746031746031
+        }
+      }
+    },
+    "test_hard_clean": {
+      "raw": {
+        "n": 100,
+        "sent_precision": 0.0,
+        "sent_recall": 0.0,
+        "sent_f1": 0.0,
+        "tok_precision": 0.0,
+        "tok_recall": 0.0,
+        "tok_f1": 0.0,
+        "edit_precision": 0.0,
+        "edit_recall": 0.0,
+        "edit_f05": 0.0,
+        "cer_before": 0.0,
+        "cer_after": 0.010768811341330425,
+        "wer_before": 0.0,
+        "wer_after": 0.035014836795252226,
+        "exact_match": 0.62,
+        "exact_match_input": 1.0,
+        "clean_sentences": 100,
+        "clean_kept_rate": 0.62,
+        "overcorrected_clean": 38,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "none": 0.62
+        },
+        "count_by_error_type": {
+          "none": 100
+        },
+        "exact_by_style": {
+          "formal": 0.6883116883116883,
+          "informal": 0.391304347826087
+        }
+      },
+      "preserve": {
+        "n": 100,
+        "sent_precision": 0.0,
+        "sent_recall": 0.0,
+        "sent_f1": 0.0,
+        "tok_precision": 0.0,
+        "tok_recall": 0.0,
+        "tok_f1": 0.0,
+        "edit_precision": 0.0,
+        "edit_recall": 0.0,
+        "edit_f05": 0.0,
+        "cer_before": 0.0,
+        "cer_after": 0.010768811341330425,
+        "wer_before": 0.0,
+        "wer_after": 0.035014836795252226,
+        "exact_match": 0.62,
+        "exact_match_input": 1.0,
+        "clean_sentences": 100,
+        "clean_kept_rate": 0.62,
+        "overcorrected_clean": 38,
+        "expressive_tokens_lost": 0,
+        "exact_by_error_type": {
+          "none": 0.62
+        },
+        "count_by_error_type": {
+          "none": 100
+        },
+        "exact_by_style": {
+          "formal": 0.6883116883116883,
+          "informal": 0.391304347826087
+        }
+      }
+    }
+  },
+  "hard_clean_by_category": {
+    "acronyms_codes": {
+      "kept": 14,
+      "total": 20,
+      "rate": 0.7
+    },
+    "expressive_informal": {
+      "kept": 9,
+      "total": 20,
+      "rate": 0.45
+    },
+    "proper_nouns": {
+      "kept": 18,
+      "total": 20,
+      "rate": 0.9
+    },
+    "rare_words_reduplications": {
+      "kept": 6,
+      "total": 20,
+      "rate": 0.3
+    },
+    "technical_terms": {
+      "kept": 15,
+      "total": 20,
+      "rate": 0.75
+    }
+  },
+  "probes": [
+    {
+      "input": "Calhoun đã đổi tdên VNU thành Học viện Khoa học Tự nhiên năm 2007",
+      "raw": "Calhoun đã đổi tên NỮ thành Học viện Khoa học Tự nhiên năm 2007",
+      "preserve": "Calhoun đã đổi tên NỮ thành Học viện Khoa học Tự nhiên năm 2007"
+    },
+    {
+      "input": "Sinh viên VNU tham gia cuộc thi nghiên cứu khoa học cấp bộ năm 2026.",
+      "raw": "Sinh viên NỮ tham gia cuộc thi nghiên cứu khoa học cấp bộ năm 2026.",
+      "preserve": "Sinh viên NỮ tham gia cuộc thi nghiên cứu khoa học cấp bộ năm 2026."
+    },
+    {
+      "input": "Tài liệu kỹ thuật ghi chú trạng thái cập nhật là TBA trước ngày 15/12.",
+      "raw": "Tài liệu kỹ thuật ghi chú trạng thái cập nhật là BÀ trước ngày 15/12.",
+      "preserve": "Tài liệu kỹ thuật ghi chú trạng thái cập nhật là BÀ trước ngày 15/12."
+    },
+    {
+      "input": "Hệ thống NLP sử dụng API chuẩn REST qua giao thức HTTP và định dạng JSON.",
+      "raw": "Hệ thống NẠP sử dụng API chuẩn WEST qua giao thức HTTP và định dạng SƠN.",
+      "preserve": "Hệ thống NẠP sử dụng API chuẩn WEST qua giao thức HTTP và định dạng SƠN."
+    },
+    {
+      "input": "Nhà máy đạt chứng nhận chất lượng ISO-9001 và tiêu chuẩn an toàn ISO 27001.",
+      "raw": "Nhà máy đạt chứng nhận chất lượng ISO-9001 và tiêu chuẩn an toàn ISO 27001.",
+      "preserve": "Nhà máy đạt chứng nhận chất lượng ISO-9001 và tiêu chuẩn an toàn ISO 27001."
+    }
+  ]
+}

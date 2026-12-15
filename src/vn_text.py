@@ -96,6 +96,21 @@ ABBREVIATIONS: dict[str, str] = {
 # Viết tắt đa nghĩa: chỉ mở rộng khi có ngữ cảnh rõ / không nằm trong tập dùng để sinh lỗi.
 AMBIGUOUS_ABBREVIATIONS = {"a", "c", "r", "v", "gi", "ng", "k", "ad", "thanks"}
 
+# Danh sách ứng viên viết tắt hỗ trợ nhiều nghĩa theo ngữ cảnh (chọn lọc bằng LM).
+ABBREVIATION_CANDIDATES: dict[str, list[str]] = {k: [v] for k, v in ABBREVIATIONS.items()}
+ABBREVIATION_CANDIDATES.update({
+    "nc": ["nước", "nói chuyện"],
+    "bn": ["bao nhiêu", "bạn"],
+    "đk": ["được", "đăng ký"],
+    "dk": ["được", "đăng ký"],
+    "ng": ["người", "ngủ"],
+})
+
+
+def abbrev_candidates(tok: str) -> list[str]:
+    """Trả về các phương án mở rộng viết tắt có thể có cho token."""
+    return ABBREVIATION_CANDIDATES.get(tok.lower(), [])
+
 # Ngược lại: dạng chuẩn -> các dạng viết tắt (để sinh lỗi). Chỉ dùng dạng 1 âm tiết.
 ABBREV_NOISE: dict[str, list[str]] = {}
 for _ab, _full in ABBREVIATIONS.items():
@@ -135,6 +150,32 @@ def is_protected(tok: str) -> bool:
     return is_interjection(tok) or is_emoticon(tok) or bool(URL_RE.match(tok))
 
 
+def is_all_caps_sentence(tokens: list[str]) -> bool:
+    """True nếu phần lớn câu viết hoa toàn bộ (tránh coi cả câu hét là viết tắt)."""
+    words = [t for t in tokens if is_word(t) and any(c.isalpha() for c in t)]
+    if len(words) < 3:
+        return False
+    return sum(1 for w in words if w.isupper()) / len(words) > 0.70
+
+
+def is_protected_entity(tok: str, all_caps_sent: bool = False) -> bool:
+    """Bảo vệ từ viết tắt in hoa (VNU, TBA, NLP), mã có chữ số (COVID-19, F0, K63) và tên CamelCase."""
+    if not tok or not any(ch.isalnum() for ch in tok):
+        return False
+    if any(ch.isdigit() for ch in tok):
+        return True
+    if any(ch.islower() for ch in tok) and any(ch.isupper() for ch in tok[1:]):
+        return True
+    if not all_caps_sent and len(tok) >= 2 and tok.isupper() and any(ch.isalpha() for ch in tok):
+        return True
+    return False
+
+
+def is_locked_token(tok: str, all_caps_sent: bool = False) -> bool:
+    """Token bị khoá hoàn toàn khỏi sửa chính tả (biểu cảm, URL, viết tắt in hoa, mã số, CamelCase)."""
+    return is_protected(tok) or is_protected_entity(tok, all_caps_sent)
+
+
 # ---------------------------------------------------------------------------
 # Quy tắc ngữ pháp đơn giản (dùng chung cho sinh lỗi, ML baseline và bộ bảo toàn)
 # ---------------------------------------------------------------------------
@@ -143,11 +184,21 @@ DUPLICABLE_FUNCTION_WORDS = {
     "của", "là", "và", "các", "những", "được", "có", "đã", "sẽ", "đang", "trong", "với",
     "cho", "để", "thì", "mà", "nên", "nhưng", "một", "này", "khi", "về", "từ", "tại",
 }
-# Từ láy hợp lệ dù trùng với hư từ ở trên ("từ từ") -> quy tắc sửa không được xoá.
-# (Danh sách sinh lỗi giữ nguyên để tái lập đúng dữ liệu đã tạo.)
-VALID_REDUPLICATIONS = {"từ"}
+# Từ láy hợp lệ dù trùng với hư từ ở trên ("từ từ", "ngày ngày"...) -> quy tắc sửa không được xoá.
+VALID_REDUPLICATIONS = {"từ", "ngày", "đời", "người", "nhà"}
 # Quan hệ từ thừa đứng ngay sau một quan hệ từ khác: "nhưng nên" -> "nhưng".
-REDUNDANT_AFTER = {"nhưng": {"nên"}, "nên": {"nhưng"}, "vì": {"do"}, "tuy": {"dù"}}
+REDUNDANT_AFTER = {
+    "nhưng": {"nên"},
+    "nên": {"nhưng"},
+    "vì": {"do"},
+    "do": {"vì"},
+    "tuy": {"dù"},
+    "dù": {"tuy"},
+    "bởi": {"do"},
+}
+# Cặp số nhiều / bị động thừa liền kề: "các những" -> "các", "được bị" -> "bị".
+REDUNDANT_PLURAL = {"các": {"những"}, "những": {"các"}}
+REDUNDANT_PASSIVE = {"được": {"bị"}, "bị": {"được"}}
 
 
 def edit_distance(a, b) -> int:

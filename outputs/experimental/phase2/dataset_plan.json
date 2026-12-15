@@ -1,11 +1,15 @@
 {
   "fixture_sha256": {
-    "data/experimental/phase2/context_dev.jsonl": "3eac76d1128afe31e0ba95294243fccf9407494b7d72f6958f41dbc5c9a628bf",
-    "data/experimental/phase2/context_test.jsonl": "64b6bf863f0e0b3a0e89d58d51f711a36c67e58ec47d2fb01673593ef853c46e"
+    "data/experimental/phase2/context_dev.jsonl": "44658f5ef9707d87b7f17533a6b82565fc3c409a0a5978b65d7c4be4219d85f2",
+    "data/experimental/phase2/context_test.jsonl": "6716205851f4b19fa0261e7426f75247e6bdb9b52392f623a3d6a95d9e8996e3"
   },
   "dev_records": 8,
   "test_records": 12,
   "groups_disjoint": true,
   "documents_disjoint": true,
-  "source": "Authored synthetic contrastive probes, not independently human-annotated real documents. No added supervised training records."
+  "source": "Authored synthetic contrastive probes, not independently human-annotated real documents. No added supervised training records.",
+  "dev_pairs": 15,
+  "dev_sentences": 30,
+  "test_pairs": 50,
+  "test_sentences": 100
 }

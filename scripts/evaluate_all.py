@@ -15,6 +15,7 @@ Chạy:  python scripts/evaluate_all.py            (toàn bộ)
 import argparse
 import csv
 import json
+import statistics
 import sys
 import time
 from pathlib import Path
@@ -28,8 +29,8 @@ from evaluate import compute_metrics  # noqa: E402
 from inference import MODEL_LABELS, get_model, load_config  # noqa: E402
 from preservation import preserve  # noqa: E402
 
-SETS = ["test", "test_vsec", "test_real"]
-MODELS = ["ml", "bilstm", "transformer"]
+SETS = ["test", "test_vsec", "test_real", "test_independent_real", "test_hard_clean"]
+MODELS = ["ml", "bilstm", "transformer", "hybrid"]
 MAIN_KEYS = ["sent_precision", "sent_recall", "sent_f1", "tok_precision", "tok_recall", "tok_f1",
              "edit_f05", "cer_before", "cer_after", "wer_before", "wer_after", "exact_match",
              "clean_kept_rate", "overcorrected_clean", "expressive_tokens_lost"]
@@ -39,19 +40,22 @@ def read_jsonl(p):
     return [json.loads(line) for line in open(p, encoding="utf-8")]
 
 
-def measure_latency(name: str, texts: list[str], device: str) -> float:
-    """Thời gian trung bình mỗi câu (ms) khi xử lý từng câu một (batch = 1), gồm cả lớp bảo toàn."""
+def measure_latency(name: str, texts: list[str], device: str, repeats: int = 3) -> tuple[float, float]:
+    """Thời gian trung bình mỗi câu (ms) và độ lệch chuẩn qua `repeats` lượt (batch = 1), gồm lớp bảo toàn."""
     model = get_model(name, device)
     model.correct_batch(texts[:3])  # khởi động (warm-up)
-    if device == "cuda":
-        torch.cuda.synchronize()
-    t0 = time.perf_counter()
-    for t in texts:
-        out = model.correct_batch([t])[0]
-        preserve(t, out)
-    if device == "cuda":
-        torch.cuda.synchronize()
-    return (time.perf_counter() - t0) / len(texts) * 1000
+    runs = []
+    for _ in range(repeats):
+        if device == "cuda":
+            torch.cuda.synchronize()
+        t0 = time.perf_counter()
+        for t in texts:
+            out = model.correct_batch([t])[0]
+            preserve(t, out)
+        if device == "cuda":
+            torch.cuda.synchronize()
+        runs.append((time.perf_counter() - t0) / len(texts) * 1000)
+    return statistics.mean(runs), (statistics.stdev(runs) if len(runs) > 1 else 0.0)
 
 
 def model_size(name: str, cfg: dict) -> dict:
@@ -67,6 +71,9 @@ def model_size(name: str, cfg: dict) -> dict:
     from huggingface_hub import HfApi
     info = HfApi().model_info(cfg["transformer"]["model_name"], files_metadata=True)
     size = sum(s.size or 0 for s in info.siblings if s.rfilename.endswith((".safetensors", ".bin")))
+    if name == "hybrid":
+        ml_p = ROOT / cfg["ml"]["model_path"]
+        return {"file_mb": (size + ml_p.stat().st_size) / 1e6, "params": get_model("transformer").n_params}
     return {"file_mb": size / 1e6, "params": get_model("transformer").n_params}
 
 
@@ -117,8 +124,12 @@ def run_latency(models, cfg, device):
     for name in models:
         lat.setdefault(name, {})
         if device == "cuda" and name != "ml":
-            lat[name]["gpu_ms"] = measure_latency(name, test[: cfg["eval"]["latency_samples"]], "cuda")
-        lat[name]["cpu_ms"] = measure_latency(name, test[: cfg["eval"]["latency_samples_cpu"]], "cpu")
+            gm, gs = measure_latency(name, test[: cfg["eval"]["latency_samples"]], "cuda")
+            lat[name]["gpu_ms"] = gm
+            lat[name]["gpu_ms_std"] = gs
+        cm, cs = measure_latency(name, test[: cfg["eval"]["latency_samples_cpu"]], "cpu")
+        lat[name]["cpu_ms"] = cm
+        lat[name]["cpu_ms_std"] = cs
         print(name, lat[name], flush=True)
         json.dump(lat, open(path, "w", encoding="utf-8"), indent=2)
     sizes = {name: model_size(name, cfg) for name in models}

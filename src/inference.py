@@ -26,6 +26,7 @@ MODEL_LABELS = {
     "ml": "ML Baseline (TF-IDF + LogReg + n-gram)",
     "bilstm": "BiLSTM + Attention (char Seq2Seq)",
     "transformer": "Pre-trained Transformer (ViT5, nrl-ai)",
+    "hybrid": "Hybrid (ViT5 + Luật ML + Bảo toàn)",
 }
 _CACHE: dict = {}
 
@@ -50,6 +51,13 @@ def get_model(name: str, device: str | None = None):
         t = cfg["transformer"]
         model = TransformerCorrector(t["model_name"], device=device, max_length=t["max_length"],
                                      num_beams=t["num_beams"])
+    elif name == "hybrid":
+        from hybrid_model import HybridCorrector
+        t = cfg["transformer"]
+        tf = get_model("transformer", device)
+        ml = get_model("ml")
+        model = HybridCorrector(transformer=tf, ml_model=ml, model_name=t["model_name"],
+                                device=device, max_length=t["max_length"], num_beams=t["num_beams"])
     else:
         raise ValueError(f"Mô hình không hợp lệ: {name}")
     _CACHE[key] = model

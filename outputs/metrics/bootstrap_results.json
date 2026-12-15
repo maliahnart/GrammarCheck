@@ -1,0 +1,706 @@
+{
+  "n_boot": 5000,
+  "seed": 2026,
+  "sets": {
+    "test": {
+      "bilstm - ml": {
+        "n": 1653,
+        "delta_em": {
+          "diff": 0.05384150030248036,
+          "ci95_low": 0.028433151845130067,
+          "ci95_high": 0.0792498487598306,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.004537820078380529,
+          "ci95_low": -0.0069252129274943956,
+          "ci95_high": -0.0021447071579106863,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.057100319934055066,
+          "ci95_low": 0.03992866055443106,
+          "ci95_high": 0.07486676487492465,
+          "significant": true
+        },
+        "only_A_correct": 262,
+        "only_B_correct": 173
+      },
+      "transformer - ml": {
+        "n": 1653,
+        "delta_em": {
+          "diff": -0.03508771929824561,
+          "ci95_low": -0.062310949788263736,
+          "ci95_high": -0.007259528130671489,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": 0.0008250581960691852,
+          "ci95_low": -0.0019225816422118102,
+          "ci95_high": 0.0035372549142467973,
+          "significant": false
+        },
+        "delta_f05": {
+          "diff": 0.024468107588741184,
+          "ci95_low": 0.004471559797113759,
+          "ci95_high": 0.045257029415426926,
+          "significant": true
+        },
+        "only_A_correct": 244,
+        "only_B_correct": 302
+      },
+      "hybrid - ml": {
+        "n": 1653,
+        "delta_em": {
+          "diff": 0.08771929824561409,
+          "ci95_low": 0.06352087114337568,
+          "ci95_high": 0.11191772534785238,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.009281904705778353,
+          "ci95_low": -0.011758915631138843,
+          "ci95_high": -0.006885331760713956,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.0760281689331681,
+          "ci95_low": 0.058056076899477484,
+          "ci95_high": 0.09399351260579566,
+          "significant": true
+        },
+        "only_A_correct": 284,
+        "only_B_correct": 139
+      },
+      "hybrid - transformer": {
+        "n": 1653,
+        "delta_em": {
+          "diff": 0.1228070175438597,
+          "ci95_low": 0.10284331518451306,
+          "ci95_high": 0.14216575922565033,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.010106962901847538,
+          "ci95_low": -0.011526816804169185,
+          "ci95_high": -0.008700608193373573,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.05156006134442692,
+          "ci95_low": 0.04218441878270333,
+          "ci95_high": 0.061229555885703925,
+          "significant": true
+        },
+        "only_A_correct": 247,
+        "only_B_correct": 44
+      },
+      "hybrid - bilstm": {
+        "n": 1653,
+        "delta_em": {
+          "diff": 0.033877797943133725,
+          "ci95_low": 0.006654567453115545,
+          "ci95_high": 0.060496067755595906,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.004744084627397824,
+          "ci95_low": -0.007201861492342544,
+          "ci95_high": -0.0023090075900577523,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.01892784899911304,
+          "ci95_low": 0.0008353081587394925,
+          "ci95_high": 0.036870794253947806,
+          "significant": true
+        },
+        "only_A_correct": 281,
+        "only_B_correct": 225
+      },
+      "bilstm - transformer": {
+        "n": 1653,
+        "delta_em": {
+          "diff": 0.08892921960072597,
+          "ci95_low": 0.06049606775559596,
+          "ci95_high": 0.1167574107683001,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.005362878274449714,
+          "ci95_low": -0.008050331796450748,
+          "ci95_high": -0.002568899298573018,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.03263221234531388,
+          "ci95_low": 0.011657680244609173,
+          "ci95_high": 0.053256216782889665,
+          "significant": true
+        },
+        "only_A_correct": 366,
+        "only_B_correct": 219
+      }
+    },
+    "test_vsec": {
+      "bilstm - ml": {
+        "n": 1000,
+        "delta_em": {
+          "diff": -0.28300000000000003,
+          "ci95_low": -0.31599999999999995,
+          "ci95_high": -0.25100000000000006,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": 0.02221820809248555,
+          "ci95_low": 0.020339410272125363,
+          "ci95_high": 0.02406921276786875,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": -0.3035345937310979,
+          "ci95_low": -0.3384315934673338,
+          "ci95_high": -0.26815215822439314,
+          "significant": true
+        },
+        "only_A_correct": 37,
+        "only_B_correct": 320
+      },
+      "transformer - ml": {
+        "n": 1000,
+        "delta_em": {
+          "diff": 0.10099999999999998,
+          "ci95_low": 0.07100000000000006,
+          "ci95_high": 0.13,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.005870664739884393,
+          "ci95_low": -0.007312562258583222,
+          "ci95_high": -0.0044056710233406834,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.13546944858420262,
+          "ci95_low": 0.10465869134470399,
+          "ci95_high": 0.16529723715228167,
+          "significant": true
+        },
+        "only_A_correct": 166,
+        "only_B_correct": 65
+      },
+      "hybrid - ml": {
+        "n": 1000,
+        "delta_em": {
+          "diff": 0.08699999999999997,
+          "ci95_low": 0.05800000000000005,
+          "ci95_high": 0.11499999999999999,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.004636319845857419,
+          "ci95_low": -0.006036210426493181,
+          "ci95_high": -0.003192486036534089,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.11419918311728239,
+          "ci95_low": 0.08471377540239686,
+          "ci95_high": 0.14333853644856098,
+          "significant": true
+        },
+        "only_A_correct": 152,
+        "only_B_correct": 65
+      },
+      "hybrid - transformer": {
+        "n": 1000,
+        "delta_em": {
+          "diff": -0.014000000000000012,
+          "ci95_low": -0.02200000000000002,
+          "ci95_high": -0.007975000000000263,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": 0.001234344894026974,
+          "ci95_low": 0.0008096838219462206,
+          "ci95_high": 0.001722748910589966,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": -0.021270265466920235,
+          "ci95_low": -0.030999985748823993,
+          "ci95_high": -0.01300781573131571,
+          "significant": true
+        },
+        "only_A_correct": 0,
+        "only_B_correct": 14
+      },
+      "hybrid - bilstm": {
+        "n": 1000,
+        "delta_em": {
+          "diff": 0.37,
+          "ci95_low": 0.33797499999999997,
+          "ci95_high": 0.401,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.02685452793834297,
+          "ci95_low": -0.02867954317035694,
+          "ci95_high": -0.02504952755865685,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.4177337768483803,
+          "ci95_low": 0.3830690216614192,
+          "ci95_high": 0.4521937539495367,
+          "significant": true
+        },
+        "only_A_correct": 382,
+        "only_B_correct": 12
+      },
+      "bilstm - transformer": {
+        "n": 1000,
+        "delta_em": {
+          "diff": -0.384,
+          "ci95_low": -0.41500000000000004,
+          "ci95_high": -0.35200000000000004,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": 0.028088872832369945,
+          "ci95_low": 0.02632140194464722,
+          "ci95_high": 0.029870852168792036,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": -0.43900404231530055,
+          "ci95_low": -0.4727317120965334,
+          "ci95_high": -0.40475683013622404,
+          "significant": true
+        },
+        "only_A_correct": 9,
+        "only_B_correct": 393
+      }
+    },
+    "test_real": {
+      "bilstm - ml": {
+        "n": 95,
+        "delta_em": {
+          "diff": -0.20000000000000007,
+          "ci95_low": -0.31578947368421056,
+          "ci95_high": -0.08421052631578951,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": 0.03321976149914821,
+          "ci95_low": 0.01822700911350456,
+          "ci95_high": 0.04959581166545201,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": -0.239362267117031,
+          "ci95_low": -0.3465960040369151,
+          "ci95_high": -0.12892378441764718,
+          "significant": true
+        },
+        "only_A_correct": 9,
+        "only_B_correct": 28
+      },
+      "transformer - ml": {
+        "n": 95,
+        "delta_em": {
+          "diff": -0.2736842105263158,
+          "ci95_low": -0.39999999999999997,
+          "ci95_high": -0.1578947368421052,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": 0.03577512776831346,
+          "ci95_low": 0.022185194680923354,
+          "ci95_high": 0.05043497499038092,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": -0.3329981565275682,
+          "ci95_low": -0.4610246946876084,
+          "ci95_high": -0.212260326412766,
+          "significant": true
+        },
+        "only_A_correct": 8,
+        "only_B_correct": 34
+      },
+      "hybrid - ml": {
+        "n": 95,
+        "delta_em": {
+          "diff": 0.04210526315789476,
+          "ci95_low": -0.052894736842105224,
+          "ci95_high": 0.14736842105263148,
+          "significant": false
+        },
+        "delta_wer": {
+          "diff": -0.003407155025553662,
+          "ci95_low": -0.011586711158390856,
+          "ci95_high": 0.004528548715395053,
+          "significant": false
+        },
+        "delta_f05": {
+          "diff": 0.04939470754068853,
+          "ci95_low": -0.03817723858051592,
+          "ci95_high": 0.13304043579134875,
+          "significant": false
+        },
+        "only_A_correct": 14,
+        "only_B_correct": 10
+      },
+      "hybrid - transformer": {
+        "n": 95,
+        "delta_em": {
+          "diff": 0.31578947368421056,
+          "ci95_low": 0.231578947368421,
+          "ci95_high": 0.41052631578947374,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.039182282793867124,
+          "ci95_low": -0.0529630268992926,
+          "ci95_high": -0.02691337258200168,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.38239286406825673,
+          "ci95_low": 0.28195866938260444,
+          "ci95_high": 0.495065065339181,
+          "significant": true
+        },
+        "only_A_correct": 30,
+        "only_B_correct": 0
+      },
+      "hybrid - bilstm": {
+        "n": 95,
+        "delta_em": {
+          "diff": 0.24210526315789482,
+          "ci95_low": 0.13684210526315788,
+          "ci95_high": 0.3473684210526316,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.036626916524701875,
+          "ci95_low": -0.05286437581753395,
+          "ci95_high": -0.022184251472927873,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.28875697465771955,
+          "ci95_low": 0.18383339075442795,
+          "ci95_high": 0.3935637307226838,
+          "significant": true
+        },
+        "only_A_correct": 28,
+        "only_B_correct": 5
+      },
+      "bilstm - transformer": {
+        "n": 95,
+        "delta_em": {
+          "diff": 0.07368421052631574,
+          "ci95_low": -0.042105263157894646,
+          "ci95_high": 0.1789473684210527,
+          "significant": false
+        },
+        "delta_wer": {
+          "diff": -0.002555366269165249,
+          "ci95_low": -0.014912280701754377,
+          "ci95_high": 0.010239564751530572,
+          "significant": false
+        },
+        "delta_f05": {
+          "diff": 0.09363588941053719,
+          "ci95_low": -0.03571444557351295,
+          "ci95_high": 0.23324978126065005,
+          "significant": false
+        },
+        "only_A_correct": 18,
+        "only_B_correct": 11
+      }
+    },
+    "test_independent_real": {
+      "bilstm - ml": {
+        "n": 200,
+        "delta_em": {
+          "diff": -0.27,
+          "ci95_low": -0.355,
+          "ci95_high": -0.18500000000000005,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": 0.02356706430026186,
+          "ci95_low": 0.016269020699773967,
+          "ci95_high": 0.030963524743279753,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": -0.10181885500069432,
+          "ci95_low": -0.15872576934777202,
+          "ci95_high": -0.04684358545354582,
+          "significant": true
+        },
+        "only_A_correct": 17,
+        "only_B_correct": 71
+      },
+      "transformer - ml": {
+        "n": 200,
+        "delta_em": {
+          "diff": -0.355,
+          "ci95_low": -0.43500000000000005,
+          "ci95_high": -0.27499999999999997,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": 0.044806517311608965,
+          "ci95_low": 0.03524562735772456,
+          "ci95_high": 0.05442586866129471,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": -0.26818908596202484,
+          "ci95_low": -0.3464169540541304,
+          "ci95_high": -0.18833067864565042,
+          "significant": true
+        },
+        "only_A_correct": 12,
+        "only_B_correct": 83
+      },
+      "hybrid - ml": {
+        "n": 200,
+        "delta_em": {
+          "diff": 0.10499999999999998,
+          "ci95_low": 0.05999999999999994,
+          "ci95_high": 0.15500000000000003,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.008146639511201629,
+          "ci95_low": -0.01239202014051172,
+          "ci95_high": -0.0040615027560197275,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.07618783154489173,
+          "ci95_low": 0.043885968875175776,
+          "ci95_high": 0.11038149484481138,
+          "significant": true
+        },
+        "only_A_correct": 24,
+        "only_B_correct": 3
+      },
+      "hybrid - transformer": {
+        "n": 200,
+        "delta_em": {
+          "diff": 0.45999999999999996,
+          "ci95_low": 0.39,
+          "ci95_high": 0.53,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.05295315682281059,
+          "ci95_low": -0.06171404298182985,
+          "ci95_high": -0.0442526824355318,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.34437691750691657,
+          "ci95_low": 0.2801036618361509,
+          "ci95_high": 0.41253333877459425,
+          "significant": true
+        },
+        "only_A_correct": 92,
+        "only_B_correct": 0
+      },
+      "hybrid - bilstm": {
+        "n": 200,
+        "delta_em": {
+          "diff": 0.375,
+          "ci95_low": 0.29999999999999993,
+          "ci95_high": 0.45,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.03171370381146349,
+          "ci95_low": -0.03857338892577644,
+          "ci95_high": -0.025179987535865773,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.17800668654558605,
+          "ci95_low": 0.13138975839878492,
+          "ci95_high": 0.22516937673662082,
+          "significant": true
+        },
+        "only_A_correct": 82,
+        "only_B_correct": 7
+      },
+      "bilstm - transformer": {
+        "n": 200,
+        "delta_em": {
+          "diff": 0.08499999999999996,
+          "ci95_low": 0.0050000000000000044,
+          "ci95_high": 0.16500000000000004,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.021239453011347102,
+          "ci95_low": -0.02935263215684465,
+          "ci95_high": -0.013411078717201166,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.16637023096133052,
+          "ci95_low": 0.08908857094933162,
+          "ci95_high": 0.24900844266907818,
+          "significant": true
+        },
+        "only_A_correct": 42,
+        "only_B_correct": 25
+      }
+    },
+    "test_hard_clean": {
+      "bilstm - ml": {
+        "n": 100,
+        "delta_em": {
+          "diff": 0.19000000000000006,
+          "ci95_low": 0.09999999999999998,
+          "ci95_high": 0.28,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.02077151335311573,
+          "ci95_low": -0.02962515114873035,
+          "ci95_high": -0.012192176269588826,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "significant": false
+        },
+        "only_A_correct": 22,
+        "only_B_correct": 3
+      },
+      "transformer - ml": {
+        "n": 100,
+        "delta_em": {
+          "diff": 0.2400000000000001,
+          "ci95_low": 0.15000000000000002,
+          "ci95_high": 0.32999999999999996,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.024925816023738875,
+          "ci95_low": -0.03571480877060842,
+          "ci95_high": -0.014784151389710232,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "significant": false
+        },
+        "only_A_correct": 25,
+        "only_B_correct": 1
+      },
+      "hybrid - ml": {
+        "n": 100,
+        "delta_em": {
+          "diff": 0.22000000000000008,
+          "ci95_low": 0.13,
+          "ci95_high": 0.31000000000000005,
+          "significant": true
+        },
+        "delta_wer": {
+          "diff": -0.02314540059347181,
+          "ci95_low": -0.03419418818938915,
+          "ci95_high": -0.012971316143298448,
+          "significant": true
+        },
+        "delta_f05": {
+          "diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "significant": false
+        },
+        "only_A_correct": 24,
+        "only_B_correct": 2
+      },
+      "hybrid - transformer": {
+        "n": 100,
+        "delta_em": {
+          "diff": -0.020000000000000018,
+          "ci95_low": -0.050000000000000044,
+          "ci95_high": 0.0,
+          "significant": false
+        },
+        "delta_wer": {
+          "diff": 0.001780415430267063,
+          "ci95_low": 0.0,
+          "ci95_high": 0.004714201532115498,
+          "significant": false
+        },
+        "delta_f05": {
+          "diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "significant": false
+        },
+        "only_A_correct": 0,
+        "only_B_correct": 2
+      },
+      "hybrid - bilstm": {
+        "n": 100,
+        "delta_em": {
+          "diff": 0.030000000000000027,
+          "ci95_low": -0.030000000000000027,
+          "ci95_high": 0.09000000000000008,
+          "significant": false
+        },
+        "delta_wer": {
+          "diff": -0.002373887240356083,
+          "ci95_low": -0.008328499900852668,
+          "ci95_high": 0.0029851192068332173,
+          "significant": false
+        },
+        "delta_f05": {
+          "diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "significant": false
+        },
+        "only_A_correct": 7,
+        "only_B_correct": 4
+      },
+      "bilstm - transformer": {
+        "n": 100,
+        "delta_em": {
+          "diff": -0.050000000000000044,
+          "ci95_low": -0.12,
+          "ci95_high": 0.020000000000000018,
+          "significant": false
+        },
+        "delta_wer": {
+          "diff": 0.004154302670623146,
+          "ci95_low": -0.0011947609835313976,
+          "ci95_high": 0.010083036773428231,
+          "significant": false
+        },
+        "delta_f05": {
+          "diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "significant": false
+        },
+        "only_A_correct": 4,
+        "only_B_correct": 9
+      }
+    }
+  }
+}
