@@ -6,7 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
+import 'document_editor.dart';
 import 'phase2_assist.dart';
+import 'review.dart';
+import 'review_session.dart';
 
 void main() => runApp(const GrammarCheckApp());
 
@@ -20,7 +23,7 @@ class GrammarCheckApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff285e48)),
-      scaffoldBackgroundColor: const Color(0xfff4f5ef),
+      scaffoldBackgroundColor: editorBackground,
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
@@ -58,12 +61,14 @@ class _WorkspaceState extends State<Workspace> {
     ),
   );
   final apiKey = TextEditingController();
-  String model = 'ml', status = '';
+  String model = 'hybrid', status = '';
   int page = 0, generation = 0;
-  bool preserve = true, abbreviations = false, busy = false, error = false;
+  // Mặc định cho văn bản mạng xã hội: chế độ bình luận và mở rộng viết tắt (mn -> mọi người) đều bật.
+  bool preserve = true, abbreviations = true, comment = true;
+  bool busy = false, error = false;
   GrammarApi? active;
   Map<String, dynamic>? result, datasetResult;
-  Set<String> selected = {};
+  ReviewSession? review;
   List<dynamic> lessons = [];
   final Map<String, int> answers = {};
   Uint8List? datasetBytes;
@@ -76,6 +81,7 @@ class _WorkspaceState extends State<Workspace> {
     'model': model,
     'preserve_style': preserve,
     'normalize_abbrev': abbreviations,
+    'style': comment ? 'comment' : 'default',
     'protected_terms': terms.text
         .split('\n')
         .map((s) => s.trim())
@@ -96,9 +102,10 @@ class _WorkspaceState extends State<Workspace> {
       if (!usesPublicApi) {
         endpoint.text = preferences.getString('endpoint') ?? endpoint.text;
       }
-      model = preferences.getString('model') ?? 'ml';
+      model = preferences.getString('model') ?? 'hybrid';
+      comment = preferences.getBool('comment') ?? true;
       preserve = preferences.getBool('preserve') ?? true;
-      abbreviations = preferences.getBool('abbreviations') ?? false;
+      abbreviations = preferences.getBool('abbreviations') ?? true;
       terms.text = preferences.getString('terms') ?? '';
     });
   }
@@ -153,12 +160,100 @@ class _WorkspaceState extends State<Workspace> {
   void invalidate() => setState(() {
     result = null;
     datasetResult = null;
-    selected.clear();
+    review = null;
   });
 
+  void edited() {
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    setState(() {
+      result = null;
+      review = null;
+      status = '';
+      error = false;
+    });
+  }
+
+  void clearDocument() {
+    final previous = source.value.copyWith(composing: TextRange.empty);
+    final savedResult = result;
+    final savedReview = review;
+    source.clear();
+    edited();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: const Text('Đã xóa văn bản'),
+        action: SnackBarAction(
+          label: 'Hoàn tác',
+          onPressed: () {
+            if (!mounted || busy || source.text.isNotEmpty) return;
+            setState(() {
+              source.value = previous;
+              result = savedResult;
+              review = savedReview;
+              status = '';
+              error = false;
+            });
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> pasteDocument() async {
+    final previous = source.value;
+    final currentPage = page;
+    try {
+      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+      if (!mounted ||
+          busy ||
+          page != currentPage ||
+          source.text != previous.text) {
+        return;
+      }
+      if (text == null || text.isEmpty) {
+        throw const FormatException('Không có văn bản để dán.');
+      }
+      final selection = previous.selection.isValid
+          ? previous.selection
+          : TextSelection.collapsed(offset: previous.text.length);
+      final updated = previous.text.replaceRange(
+        selection.start,
+        selection.end,
+        text,
+      );
+      if (updated.runes.length > documentLimit) {
+        throw const FormatException('Văn bản vượt quá 30.000 ký tự.');
+      }
+      source.value = TextEditingValue(
+        text: updated,
+        selection: TextSelection.collapsed(
+          offset: selection.start + text.length,
+        ),
+      );
+      edited();
+    } on FormatException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } on PlatformException {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Không thể dán văn bản.')));
+      }
+    }
+  }
+
   Future<void> check() => run((api, ticket) async {
+    FocusScope.of(context).unfocus();
     if (source.text.trim().isEmpty) {
       throw const FormatException('Vui lòng nhập văn bản.');
+    }
+    if (source.text.runes.length > documentLimit) {
+      throw const FormatException('Văn bản vượt quá 30.000 ký tự.');
     }
     invalidate();
     final data = await api.check({
@@ -167,15 +262,17 @@ class _WorkspaceState extends State<Workspace> {
       ...options,
     });
     if (mounted && ticket == generation) {
+      final session = ReviewSession(
+        data['input'] as String,
+        data['edits'] as List,
+      );
       setState(() {
         result = data;
-        selected = (data['edits'] as List)
-            .where((e) => e['accepted'] == true)
-            .map((e) => e['id'] as String)
-            .toSet();
+        review = session;
       });
+      unawaited(openReview());
     }
-    return '${(data['edits'] as List).length} đề xuất · ${data['chunks']} đoạn · ${(data['seconds'] as num).toStringAsFixed(1)} giây';
+    return '';
   });
 
   Future<void> suggestContext(Map<String, dynamic> data) async {
@@ -188,29 +285,12 @@ class _WorkspaceState extends State<Workspace> {
         'protected_terms': options['protected_terms'],
         ...neighbors,
       });
-      final edits = [...data['edits'] as List];
-      final visibleSelection = effectiveSelection(edits, selected);
-      final originalCount = edits.length;
-      for (final suggestion in suggestions) {
-        if (canAppendContextEdit(suggestion, edits, visibleSelection)) {
-          edits.add(suggestion);
-        }
-      }
-      if (mounted && ticket == generation && result == data) {
-        setState(() {
-          result = {
-            ...data,
-            'edits': [
-              ...edits.skip(originalCount),
-              ...edits.take(originalCount),
-            ],
-          };
-        });
-      }
-      final added = edits.length - originalCount;
+      if (!mounted || ticket != generation || result != data) return '';
+      final added = review!.addContext(suggestions);
+      if (added > 0) unawaited(openReview());
       return added == 0
           ? 'Chưa có gợi ý bổ sung phù hợp.'
-          : '$added gợi ý theo ngữ cảnh. Bật đề xuất để áp dụng.';
+          : '$added gợi ý theo ngữ cảnh. Chọn từng gợi ý để duyệt.';
     });
   }
 
@@ -227,15 +307,11 @@ class _WorkspaceState extends State<Workspace> {
         throw const FormatException('Tệp TXT quá lớn hoặc không đọc được.');
       }
       final value = utf8.decode(file.bytes!);
-      if (value.runes.length > 30000) {
+      if (value.runes.length > documentLimit) {
         throw const FormatException('Văn bản vượt quá 30.000 ký tự.');
       }
-      setState(() {
-        source.text = value;
-        result = null;
-        status = 'Đã mở TXT. Bấm kiểm tra để xử lý.';
-        error = false;
-      });
+      source.text = value;
+      edited();
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -304,6 +380,7 @@ class _WorkspaceState extends State<Workspace> {
   }
 
   Future<void> settings() async {
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -362,6 +439,10 @@ class _WorkspaceState extends State<Workspace> {
                       value: 'transformer',
                       child: Text('Transformer ViT5'),
                     ),
+                    DropdownMenuItem(
+                      value: 'hybrid',
+                      child: Text('Hybrid (ViT5 + luật ML)'),
+                    ),
                   ],
                   onChanged: (value) => update(() => model = value!),
                 ),
@@ -376,6 +457,15 @@ class _WorkspaceState extends State<Workspace> {
                   title: const Text('Mở rộng viết tắt'),
                   value: abbreviations,
                   onChanged: (value) => update(() => abbreviations = value),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Chế độ bình luận'),
+                  subtitle: const Text(
+                    'Giữ chữ đầu câu, dấu kết câu và biểu cảm như bản gốc.',
+                  ),
+                  value: comment,
+                  onChanged: (value) => update(() => comment = value),
                 ),
                 TextField(
                   controller: terms,
@@ -407,149 +497,90 @@ class _WorkspaceState extends State<Workspace> {
       await preferences.setString('model', model);
       await preferences.setBool('preserve', preserve);
       await preferences.setBool('abbreviations', abbreviations);
+      await preferences.setBool('comment', comment);
       await preferences.setString('terms', terms.text);
       return 'Đã lưu kết nối API.';
     });
   }
 
-  Widget editor() => Column(
+  Widget editor(double height) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Row(
-        children: [
-          const Expanded(
-            child: Text(
-              'VĂN BẢN CỦA BẠN',
-              style: TextStyle(fontSize: 11, letterSpacing: 1.5),
+      SizedBox(
+        height: height,
+        child: DocumentEditor(
+          controller: source,
+          busy: busy,
+          onOpen: pickText,
+          onClear: clearDocument,
+          onPaste: pasteDocument,
+          onChanged: edited,
+        ),
+      ),
+      const SizedBox(height: 16),
+      TextFieldTapRegion(
+        child: FilledButton.icon(
+          onPressed: busy ? cancel : check,
+          style: FilledButton.styleFrom(
+            backgroundColor: editorGreen,
+            minimumSize: const Size.fromHeight(54),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          TextButton.icon(
-            onPressed: busy ? null : pickText,
-            icon: const Icon(Icons.upload_file, size: 18),
-            label: const Text('Mở TXT'),
-          ),
-        ],
-      ),
-      TextField(
-        controller: source,
-        enabled: !busy,
-        minLines: 6,
-        maxLines: 14,
-        maxLength: 30000,
-        autocorrect: false,
-        decoration: const InputDecoration(
-          hintText: 'Nhập câu, đoạn văn hoặc ví dụ bạn muốn tìm hiểu…',
+          icon: busy
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Icon(Icons.spellcheck_rounded, size: 22),
+          label: Text(busy ? 'Hủy chờ' : 'Kiểm tra văn bản'),
         ),
-        onChanged: (_) => invalidate(),
-      ),
-      const Text(
-        'Chỉ gửi văn bản đến API khi bạn bấm kiểm tra.',
-        style: TextStyle(fontSize: 12, color: Colors.black54),
-      ),
-      const SizedBox(height: 12),
-      FilledButton.icon(
-        onPressed: busy ? null : check,
-        icon: const Icon(Icons.spellcheck),
-        label: const Text('Kiểm tra văn bản'),
       ),
     ],
   );
 
+  Future<void> openReview() async {
+    final session = review!;
+    final lesson = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ReviewScreen(
+          session: session,
+          onShare: (value) => share(value),
+          learning: page == 1,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (lesson == true) await loadLessons();
+  }
+
   Widget resultCard() {
     final data = result!;
-    final edits = data['edits'] as List;
-    final visibleSelection = widget.phase2Assist
-        ? effectiveSelection(edits, selected)
-        : selected;
-    final output = applyEdits(data['input'] as String, edits, visibleSelection);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Text(
-              'Bản sửa đang chọn',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const Spacer(),
-            IconButton(
-              tooltip: 'Sao chép',
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: output));
-                if (mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('Đã sao chép.')));
-                }
-              },
-              icon: const Icon(Icons.copy),
-            ),
-            IconButton(
-              tooltip: 'Chia sẻ bản sửa',
-              onPressed: () => share(output),
-              icon: const Icon(Icons.ios_share),
-            ),
-          ],
+        OutlinedButton.icon(
+          onPressed: busy ? null : openReview,
+          icon: const Icon(Icons.fact_check_outlined),
+          label: const Text('Mở lại kết quả'),
         ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: SelectableText(output, style: const TextStyle(height: 1.65)),
-          ),
-        ),
-        const SizedBox(height: 12),
         if (widget.phase2Assist &&
             page == 0 &&
             data['mode'] == 'document' &&
             data['model'] == 'ml' &&
             (data['input'] as String).runes.length <= 2000)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: busy ? null : () => suggestContext(data),
-              icon: const Icon(Icons.text_snippet_outlined),
-              label: const Text('Gợi ý theo ngữ cảnh'),
-            ),
-          ),
-        const Text('Duyệt thay đổi · Bật/tắt từng đề xuất'),
-        for (final dynamic item in edits)
-          Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CheckboxListTile(
-                  value: visibleSelection.contains(item['id']),
-                  title: Text(
-                    '${(item['source'] as String).isEmpty ? '∅' : item['source']} → ${(item['replacement'] as String).isEmpty ? '∅' : item['replacement']}',
-                  ),
-                  subtitle: Text(
-                    '${item['explanation']}${item['reason'] == '' ? '' : '\n${item['reason']}'}',
-                  ),
-                  onChanged: (value) => setState(() {
-                    if (value == true) {
-                      if (widget.phase2Assist) {
-                        for (final other in edits) {
-                          if (other != item &&
-                              isContextEdit(other) &&
-                              editsOverlap(other, item)) {
-                            selected.remove(other['id']);
-                          }
-                        }
-                      }
-                      selected.add(item['id'] as String);
-                    } else {
-                      selected.remove(item['id']);
-                    }
-                  }),
-                ),
-                if (page == 1 && item['lesson_id'] != null)
-                  TextButton(
-                    onPressed: busy ? null : loadLessons,
-                    child: const Text('Khám phá bài học liên quan'),
-                  ),
-              ],
-            ),
+          TextButton.icon(
+            onPressed: busy ? null : () => suggestContext(data),
+            icon: const Icon(Icons.text_snippet_outlined),
+            label: const Text('Gợi ý theo ngữ cảnh'),
           ),
       ],
     );
@@ -695,108 +726,138 @@ class _WorkspaceState extends State<Workspace> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      backgroundColor: const Color(0xfff4f5ef),
-      title: const Text(
-        'GrammarCheck',
-        style: TextStyle(fontWeight: FontWeight.w700),
+      backgroundColor: editorBackground,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleSpacing: 18,
+      toolbarHeight: 64,
+      title: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: editorGreen,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(
+              Icons.spellcheck_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'GrammarCheck',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -.7,
+                  color: Color(0xff153e32),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       actions: [
-        IconButton(
+        IconButton.filled(
           tooltip: settingsTitle,
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: editorGreen,
+          ),
           onPressed: busy ? null : settings,
           icon: const Icon(Icons.tune),
         ),
+        const SizedBox(width: 13),
       ],
     ),
     body: SafeArea(
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
-            padding: const EdgeInsets.all(22),
-            children: [
-              Text(
-                [
-                  'Tiếng Việt, rõ hơn.',
-                  'Hiểu tiếng Việt, từng chút.',
-                  'Dữ liệu sạch, có kiểm soát.',
-                ][page],
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                [
-                  'Rà soát tài liệu, giữ cách diễn đạt của bạn.',
-                  'Tìm hiểu từ ngữ, cấu trúc câu và hoàn cảnh giao tiếp.',
-                  'Chuẩn hóa hàng loạt, luôn giữ lại văn bản gốc.',
-                ][page],
-                style: const TextStyle(color: Colors.black54, height: 1.5),
-              ),
-              const SizedBox(height: 20),
-              if (page == 2) dataset() else editor(),
-              if (busy) ...[
-                const SizedBox(height: 16),
-                const LinearProgressIndicator(),
-                TextButton(onPressed: cancel, child: const Text('Hủy chờ')),
-              ],
-              if (status.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Text(
-                    status,
-                    style: TextStyle(
-                      color: error
-                          ? Colors.red.shade800
-                          : const Color(0xff285e48),
-                      height: 1.5,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final available =
+                  constraints.maxHeight -
+                  100 -
+                  (result == null ? 0 : 60) -
+                  (status.isNotEmpty && !busy ? 90 : 0);
+              final height = page == 0 ? available.clamp(172.0, 900.0) : 316.0;
+              return ListView(
+                key: ValueKey(page),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+                children: [
+                  if (page == 2) dataset() else editor(height),
+                  if (busy && page == 2) ...[
+                    const SizedBox(height: 16),
+                    const LinearProgressIndicator(),
+                    TextButton(onPressed: cancel, child: const Text('Hủy chờ')),
+                  ],
+                  if (status.isNotEmpty && !busy)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        status,
+                        style: TextStyle(
+                          color: error ? Colors.red.shade800 : editorGreen,
+                          height: 1.5,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              if (result != null && page != 2) resultCard(),
-              if (page == 1) learning(),
-              const SizedBox(height: 30),
-              const Divider(),
-              const Text(
-                'Văn bản được xử lý tại máy chủ bạn cấu hình. Bản này cần kết nối API; hãy đọc lại các gợi ý trước khi sử dụng.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.black54,
-                  height: 1.6,
-                ),
-              ),
-            ],
+                  if (result != null && page != 2) ...[
+                    const SizedBox(height: 10),
+                    resultCard(),
+                  ],
+                  if (page == 1) learning(),
+                ],
+              );
+            },
           ),
         ),
       ),
     ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: page,
-      onDestinationSelected: busy
-          ? null
-          : (value) => setState(() {
-              page = value;
-              status = '';
-            }),
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.description_outlined),
-          selectedIcon: Icon(Icons.description),
-          label: 'Tài liệu',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.school_outlined),
-          selectedIcon: Icon(Icons.school),
-          label: 'Học tiếng Việt',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.dataset_outlined),
-          selectedIcon: Icon(Icons.dataset),
-          label: 'Dữ liệu NLP',
-        ),
-      ],
-    ),
+    bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : NavigationBar(
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            indicatorColor: const Color(0xffd9eee2),
+            height: 70,
+            selectedIndex: page,
+            onDestinationSelected: busy
+                ? null
+                : (value) {
+                    FocusScope.of(context).unfocus();
+                    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+                    setState(() {
+                      page = value;
+                      status = '';
+                    });
+                  },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.description_outlined),
+                selectedIcon: Icon(Icons.description),
+                label: 'Tài liệu',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.school_outlined),
+                selectedIcon: Icon(Icons.school),
+                label: 'Học tiếng Việt',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.dataset_outlined),
+                selectedIcon: Icon(Icons.dataset),
+                label: 'Dữ liệu NLP',
+              ),
+            ],
+          ),
   );
 
   @override

@@ -32,6 +32,13 @@ def model_revision(name, model):
         path = ROOT / "models" / ("ml_baseline.pkl" if name == "ml" else "bilstm_attention.pt")
         stat = path.stat()
         return "sha256:" + checkpoint_hash(str(path), stat.st_mtime_ns, stat.st_size)
+    if name == "hybrid":
+        ml_path = ROOT / "models/ml_baseline.pkl"
+        stat = ml_path.stat()
+        ml_rev = checkpoint_hash(str(ml_path), stat.st_mtime_ns, stat.st_size)[:12]
+        t_cfg = getattr(getattr(getattr(model, "transformer", None), "model", None), "config", None)
+        t_rev = getattr(t_cfg, "_commit_hash", None) or "unknown"
+        return f"hybrid:{t_rev}+{ml_rev}"
     config = getattr(getattr(model, "model", None), "config", None)
     return getattr(config, "_commit_hash", None) or "unknown"
 
@@ -86,6 +93,10 @@ def normalize_with_offsets(source):
     return normalized, boundaries
 
 
+BOUNDARY_CASING = "Đầu đoạn chia kỹ thuật, không phải đầu câu."
+BOUNDARY_PUNCT = "Không thêm dấu câu tại ranh giới chia đoạn."
+
+
 def check_document(request: CheckRequest):
     text = request.text
     if not text.strip():
@@ -111,8 +122,10 @@ def check_document(request: CheckRequest):
                 raise RuntimeError("Mô hình trả về thiếu đoạn văn bản.")
             for (start, end), source, prediction, (_, boundaries) in zip(group, sources, predictions, normalized):
                 result = preserve(source, prediction, normalize_abbrev=request.normalize_abbrev,
-                                  strict=request.preserve_style)
+                                  strict=request.preserve_style, mode=request.style)
                 for edit in result["edits"]:
+                    if edit.protective:
+                        continue  # không gửi phép sửa sai chắc chắn (quáaa -> quá, nhe -> nhẹ) làm gợi ý
                     left, right = start + boundaries[edit.start], start + boundaries[edit.end]
                     replacement = edit.replacement
                     if not replacement and right > left:
@@ -131,9 +144,11 @@ def check_document(request: CheckRequest):
                     prefix = text[:start]
                     continuation = bool(prefix.strip()) and prefix.rstrip()[-1:] not in ".!?" and not prefix.rstrip(" \t").endswith(("\r", "\n"))
                     if edit.kind == "casing" and edit.start == 0 and continuation:
-                        accepted, reason = False, "Đầu đoạn chia kỹ thuật, không phải đầu câu."
+                        accepted, reason = False, BOUNDARY_CASING
                     if edit.kind == "punctuation" and edit.start == len(source) and end < len(text) and text[end] not in "\r\n":
-                        accepted, reason = False, "Không thêm dấu câu tại ranh giới chia đoạn."
+                        accepted, reason = False, BOUNDARY_PUNCT
+                    if not accepted and reason in (BOUNDARY_CASING, BOUNDARY_PUNCT):
+                        continue  # do server tự chia khối gây ra, không phải gợi ý cho người dùng
                     changes.append(Change(
                         id=f"edit-{len(changes)}", start=left, end=right, source=text[left:right],
                         replacement=replacement, kind=edit.kind, explanation=edit.explanation,

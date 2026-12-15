@@ -23,7 +23,7 @@ BILSTM_PATH = ROOT / "models/bilstm_attention.pt"
 # ----------------------------- tiện ích văn bản ----------------------------
 def test_tokenize_keeps_emoticons():
     assert tokenize("vui quá :)) haha :D") == ["vui", "quá", ":))", "haha", ":D"]
-    assert tokenize("Hà Nội, 12:30.") == ["Hà", "Nội", ",", "12", ":", "30", "."]
+    assert tokenize("Hà Nội, 12:30.") == ["Hà", "Nội", ",", "12:30", "."]
 
 
 def test_remove_diacritics():
@@ -65,7 +65,9 @@ def test_metrics_identity_and_perfect():
 def test_preserve_keeps_expressive_tokens():
     r = preserve("Bạn ăn cơm chưa? Mình đói quá rồi hihi :))", "Bạn ăn cơm chưa? Mình đói quá rồi khi")
     assert r["text"] == "Bạn ăn cơm chưa? Mình đói quá rồi hihi :))"
-    assert r["suggestions"] and not any(e.accepted for e in r["edits"])
+    assert r["edits"] and not any(e.accepted for e in r["edits"])
+    # Phép xoá từ biểu cảm bị chặn vì lý do bảo vệ: ghi trong edits nhưng không đưa ra làm gợi ý.
+    assert all(e.protective for e in r["edits"]) and not r["suggestions"]
 
 
 def test_preserve_allows_many_fixes_in_one_sentence():

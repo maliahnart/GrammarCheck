@@ -1,18 +1,21 @@
 # Cài PyTorch có CUDA (khuyến nghị nếu có GPU NVIDIA):
 #   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 # Không có GPU: pip install torch==2.5.1  (bản CPU)
+# Môi trường chấm chính thức: macOS, Python 3.11.9, CPU
 torch==2.5.1
 transformers==4.46.3
-sentencepiece
+tokenizers==0.20.3
+sentencepiece==0.2.2
 protobuf
-numpy<2
-pandas
-pyarrow
-scikit-learn
-scipy
-rapidfuzz
-pyyaml
+numpy==1.26.4
+pandas==3.0.6
+pyarrow==17.0.0  # bản cuối hỗ trợ NumPy 1.x; pyarrow>=18 làm sklearn 1.7.2 lỗi import
+scikit-learn==1.7.2  # khớp checkpoint ML b6f0db1 và lượt chạy ViLexNorm
+scipy==1.17.1
+rapidfuzz==3.14.6
+pyyaml==6.0.3
 matplotlib
 gradio
-huggingface_hub
+huggingface_hub==0.36.2
 pytest
+openpyxl>=3.1,<4  # Đọc phiếu duyệt ViLexNorm

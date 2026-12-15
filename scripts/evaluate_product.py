@@ -16,7 +16,8 @@ from inference import correct_texts
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sets", nargs="+", default=["test_real"], choices=["test", "test_real", "test_vsec"])
+    parser.add_argument("--sets", nargs="+", default=["test_real"],
+                        choices=["test", "test_real", "test_vsec", "test_independent_real", "test_hard_clean"])
     args = parser.parse_args()
     snapshot = {"model": "ml", "checkpoint_sha256": hashlib.sha256((ROOT / "models/ml_baseline.pkl").read_bytes()).hexdigest(),
                 "note": "Current checkpoint; product uses per-sentence inference and keeps original layout. Independent of historical report.",

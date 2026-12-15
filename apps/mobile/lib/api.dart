@@ -16,10 +16,29 @@ class GrammarApi {
         'API cần có dạng https://host hoặc http://IP:8000.',
       );
     }
-    if (kReleaseMode && base.scheme != 'https') {
-      throw const FormatException('Bản phát hành cần kết nối API qua HTTPS.');
+    if (kReleaseMode && base.scheme != 'https' && !isLocalHost(base.host)) {
+      throw const FormatException(
+        'Bản phát hành chỉ dùng HTTP với máy chủ trong mạng nội bộ; '
+        'máy chủ công khai cần HTTPS.',
+      );
     }
   }
+
+  /// Máy chủ trong mạng nội bộ (IP riêng RFC 1918, loopback, link-local, *.local).
+  static bool isLocalHost(String host) {
+    if (host == 'localhost' || host.endsWith('.local')) return true;
+    final parts = host.split('.').map(int.tryParse).toList();
+    if (parts.length != 4 || parts.any((p) => p == null || p < 0 || p > 255)) {
+      return false;
+    }
+    final a = parts[0]!, b = parts[1]!;
+    return a == 10 ||
+        a == 127 ||
+        (a == 172 && b >= 16 && b <= 31) ||
+        (a == 192 && b == 168) ||
+        (a == 169 && b == 254);
+  }
+
   final Uri base;
   final String key;
   final http.Client client;

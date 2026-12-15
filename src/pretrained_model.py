@@ -9,11 +9,22 @@ from __future__ import annotations
 import re
 
 import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, PreTrainedTokenizerFast
 
 from vn_text import nfc
 
 _SENT_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def _load_tokenizer(model_name: str):
+    try:
+        return AutoTokenizer.from_pretrained(model_name)
+    except TypeError:
+        return PreTrainedTokenizerFast.from_pretrained(model_name)
+
+
+# Hàm gọi lại (đã xong, tổng) sau mỗi batch, đặt bởi src/progress.py khi cần in tiến độ.
+PROGRESS_HOOK = None
 
 
 class TransformerCorrector:
@@ -21,9 +32,12 @@ class TransformerCorrector:
                  max_length: int = 256, num_beams: int = 1, max_chunk_chars: int = 400):
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model_name = model_name
-        self.tok = AutoTokenizer.from_pretrained(model_name)
+        self.tok = _load_tokenizer(model_name)
         dtype = torch.float16 if self.device == "cuda" else torch.float32
-        self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, torch_dtype=dtype).to(self.device).eval()
+        try:
+            self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, dtype=dtype).to(self.device).eval()
+        except TypeError:
+            self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, torch_dtype=dtype).to(self.device).eval()
         self.max_length, self.num_beams, self.max_chunk_chars = max_length, num_beams, max_chunk_chars
 
     @property
@@ -66,6 +80,8 @@ class TransformerCorrector:
             gen = self.model.generate(**enc, max_length=self.max_length, num_beams=self.num_beams)
             for i, g in zip(ids, self.tok.batch_decode(gen, skip_special_tokens=True)):
                 outs[i] = g.strip()
+            if PROGRESS_HOOK is not None:  # chỉ in tiến độ, không ảnh hưởng kết quả
+                PROGRESS_HOOK(min(s + batch_size, len(order)), len(order))
         res = [[] for _ in texts]
         for o, k in zip(outs, owner):
             res[k].append(o)

@@ -50,4 +50,25 @@ void main() {
     expect(() => GrammarApi('https://host/path', ''), throwsFormatException);
     expect(() => GrammarApi('file:///tmp/x', ''), throwsFormatException);
   });
+  test('local network hosts may use HTTP, public hosts need HTTPS', () {
+    for (final h in [
+      '192.168.100.148',
+      '10.0.0.5',
+      '172.20.1.1',
+      '127.0.0.1',
+      'localhost',
+      'macbook.local',
+    ]) {
+      expect(GrammarApi.isLocalHost(h), isTrue, reason: h);
+    }
+    for (final h in [
+      '8.8.8.8',
+      '172.32.0.1',
+      'example.com',
+      '192.168.1',
+      '300.1.1.1',
+    ]) {
+      expect(GrammarApi.isLocalHost(h), isFalse, reason: h);
+    }
+  });
 }

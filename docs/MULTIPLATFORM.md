@@ -1,8 +1,8 @@
 # GrammarCheck: extension và ứng dụng iOS/Android
 
-## Phạm vi bản đầu tiên
+## Chọn cấu hình
 
-Hai ứng dụng dùng cùng một API và ba mô hình có sẵn. ML là mặc định để chạy bằng checkpoint local; có thể chọn BiLSTM hoặc Transformer. Mô hình chạy trên máy chủ, **không chạy offline trên điện thoại**.
+Trước tiên hãy [cài Python 3.11 và chạy thử API](../README.md). Flutter dùng Hybrid và chế độ bình luận theo mặc định ở lần đầu mở. Chọn ML trong phần kết nối nếu máy chủ chưa tải ViT5. Mô hình chạy trên máy chủ, điện thoại phải kết nối được tới API.
 
 | Chế độ | Extension Chrome/Edge | Flutter iOS/Android |
 |---|---|---|
@@ -84,7 +84,20 @@ App Simulator: `apps/mobile/build/ios/iphonesimulator/Runner.app`.
 
 Nếu CocoaPods báo lỗi ASCII-8BIT với đường dẫn tiếng Việt, chạy lệnh build với `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
 
-HTTP LAN chỉ được mở trong cấu hình debug; bản release yêu cầu HTTPS trong client. Android release cần cấu hình khóa ký riêng để phát hành. Với iPhone thật cần chọn Signing Team trong Xcode; dự án không cố định tài khoản Apple. Việc tạo APK/App Simulator không đồng nghĩa đã có bản trên các cửa hàng.
+Trên iPhone, cho phép truy cập mạng cục bộ khi được hỏi. Với máy chủ công khai hãy dùng HTTPS. Khi thử trên Android bằng HTTP nội bộ, dùng bản debug. Android release cần cấu hình khóa ký riêng để phát hành. Với iPhone thật cần chọn Signing Team trong Xcode; dự án không cố định tài khoản Apple. Việc tạo APK/App Simulator không đồng nghĩa đã có bản trên các cửa hàng.
+
+### iPhone thật
+
+Mở `ios/Runner.xcworkspace` bằng Xcode sau khi chạy `flutter pub get`. Chọn Runner → Signing & Capabilities, chọn Team của bạn và đổi Bundle Identifier nếu cần. Máy Mac và iPhone cùng mạng Wi-Fi tin cậy. Chạy máy chủ với `--host 0.0.0.0` theo mục 1, mở `http://IP-MAC:8000/health` từ điện thoại để thử kết nối. Nếu đã bật khóa, HTTP 401 cũng cho thấy điện thoại đã kết nối được máy chủ.
+
+Từ thư mục `apps/mobile`, thay địa chỉ IP minh họa bằng IP mạng nội bộ của Mac và thay `DEVICE_ID` bằng mã từ `flutter devices`.
+
+```bash
+flutter devices
+flutter run --release -d DEVICE_ID --dart-define=API_BASE_URL=http://192.168.1.10:8000
+```
+
+Khi mở app đã cài, kiểm tra lại địa chỉ và khóa trong phần kết nối vì cấu hình đã lưu có thể được ưu tiên. Có thể mở bản release từ màn hình chính sau khi ngắt cáp. Máy chủ vẫn phải chạy trong lúc kiểm tra văn bản.
 
 ## 4. Hợp đồng API
 
@@ -122,13 +135,11 @@ Kiểm thử tự khởi động API tại cổng 8765 và đóng sau khi hoàn 
 
 `RUN_TRANSFORMER=1` chạy thêm kiểm thử Transformer thật (cần checkpoint). Kiểm thử chia đoạn Transformer dùng tokenizer giả riêng để kiểm tra không cắt mất nội dung mà không tải mô hình.
 
-Chạy lại ML hiện tại, lưu tách biệt với báo cáo cũ:
+Thử đánh giá ML với bộ câu đi kèm, từ thư mục gốc dự án.
 
 ```bash
-python scripts/evaluate_product.py --sets test test_real test_vsec
+python scripts/evaluate_all.py --models ml --sets test_real --skip-latency
 ```
-
-Kết quả: `outputs/metrics/product_ml_evaluation.json`, gồm hash checkpoint, pipeline cũ và pipeline tài liệu mới. Cấu hình đánh giá bật mở rộng viết tắt để so sánh với báo cáo; giao diện mặc định tắt tùy chọn này. Không coi các số đo này là kiểm chứng sư phạm, hiệu quả tác vụ NLP phía sau hoặc chất lượng tài liệu nhiều trang.
 
 ## Tài liệu nền tảng
 

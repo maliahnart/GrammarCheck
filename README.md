@@ -1,33 +1,65 @@
 # Hệ thống phát hiện và tự động sửa lỗi chính tả, ngữ pháp tiếng Việt
 
-Đồ án NLP: so sánh 3 hướng tiếp cận sửa lỗi tiếng Việt và một lớp **hạn chế sửa quá mức / bảo toàn văn phong**
-dùng chung cho cả ba.
+Đồ án NLP: so sánh bốn cấu hình sửa lỗi tiếng Việt với một lớp **bảo toàn văn phong** dùng chung.
 
 | # | Mô hình | Ý tưởng |
 |---|---|---|
 | 1 | **ML Baseline** | TF-IDF n-gram ký tự + Logistic Regression phát hiện token lỗi → từ điển + edit distance + bảng nhầm lẫn s/x, ch/tr, d/gi/r sinh ứng viên → bigram LM + beam search chọn từ hợp ngữ cảnh; quy tắc ngữ pháp, viết hoa, dấu câu |
 | 2 | **BiLSTM + Attention** | Seq2Seq cấp ký tự (BiLSTM encoder 2 lớp, LSTM decoder, Luong attention), PyTorch, tự huấn luyện |
 | 3 | **Pre-trained Transformer** | Checkpoint đã fine-tune `nrl-ai/vn-spell-correction-base` (ViT5-base), chỉ inference |
+| 4 | **Hybrid** | ViT5 kết hợp luật viết tắt, viết hoa, ngữ pháp và chuẩn hóa của ML |
 | + | **Lớp bảo toàn văn phong** | Căn chỉnh câu gốc ↔ câu sửa, xét riêng từng phép sửa: giữ từ biểu cảm/emoticon, không thêm/xoá từ tuỳ tiện, kiểm tra thay từ hợp lệ bằng LM; phép sửa đáng ngờ → chuyển thành gợi ý |
 
-Kết quả thực nghiệm và phân tích: xem [report.md](report.md).
+## Chạy thử ngay sau khi clone
 
-## Extension và ứng dụng iOS/Android
+Chạy các lệnh từ thư mục chứa `README.md` và `requirements-api.txt`. Cần **Python 3.11** 64 bit. Môi trường đã thử là Python 3.11.9 trên macOS Apple Silicon. Có thể chạy trên CPU. Chỉ nạp checkpoint từ bản mã nguồn đáng tin cậy.
 
-Đã bổ sung `backend/` (FastAPI), `apps/extension/` (Manifest V3) và `apps/mobile/` (Flutter iOS/Android),
-cùng ba chế độ **kiểm tra tài liệu**, **hỗ trợ học tiếng Việt** và **chuẩn hóa dữ liệu NLP**.
-Mô hình chạy tại API dùng chung; ứng dụng cần kết nối máy chủ.
-
-Hướng dẫn chạy/cài đặt, giới hạn và kiểm thử: [docs/MULTIPLATFORM.md](docs/MULTIPLATFORM.md).
+### macOS và Linux
 
 ```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r requirements-api.txt
+python -m pip check
 python scripts/run_api.py
 ```
 
-Extension có thể nạp bằng Load unpacked. App Flutter có sẵn dự án native cho cả iOS và Android.
-Kết quả đánh giá lại checkpoint ML hiện tại được lưu riêng ở `outputs/metrics/product_ml_evaluation.json`;
-báo cáo bên dưới vẫn mô tả thí nghiệm ban đầu.
+### Windows PowerShell
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements-api.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe scripts/run_api.py
+```
+
+Giữ cửa sổ máy chủ mở. Truy cập [giao diện web](http://127.0.0.1:8000/) và chọn **ML** để thử trước. [Trang trạng thái](http://127.0.0.1:8000/health) chỉ xác nhận máy chủ hoạt động. Để kiểm tra cả mô hình, mở [Swagger](http://127.0.0.1:8000/docs), chọn `POST /v1/check` → **Try it out**, dán JSON sau và chọn **Execute**.
+
+```json
+{"text":"Tôi đã đã học ở VNU.","model":"ml","mode":"document"}
+```
+
+Khi thành công, API trả mã 200, trường `output` chứa câu đã xử lý và `edits` liệt kê các đề xuất. Nhấn Ctrl+C để dừng. Nếu cổng 8000 bận, dùng `python scripts/run_api.py --port 8001` rồi đổi cổng trong địa chỉ truy cập.
+
+### Mô hình và thiết bị
+
+- ML và BiLSTM dùng checkpoint trong `models/`. Không cần huấn luyện hoặc tạo dữ liệu để chạy ứng dụng.
+- Hybrid và Transformer cần ViT5. Khi dùng lần đầu, máy chủ cần mạng để tải khoảng 0,9 GB từ Hugging Face. Có thể tải trước bằng `python src/inference.py --model hybrid "Tôi đi hoc."`. Nếu chưa tải được, chọn ML trong ứng dụng.
+- Flutter mặc định dùng Hybrid. Điện thoại cần kết nối tới API. Xem [hướng dẫn extension, iPhone và Android](docs/MULTIPLATFORM.md) để chọn địa chỉ và cấu hình ký ứng dụng.
+- Để chạy giao diện Gradio riêng, dùng `python app.py` và mở [cổng 7860](http://127.0.0.1:7860).
+
+### Kiểm thử
+
+Mở terminal thứ hai tại thư mục gốc và kích hoạt lại môi trường. Trên Windows có thể thay `python` bằng `.\.venv\Scripts\python.exe`.
+
+```bash
+python -m pytest tests -q
+python scripts/evaluate_all.py --models ml --sets test_real --skip-latency
+```
+
+Lệnh thứ hai dùng dữ liệu có sẵn và tạo kết quả trong `outputs/` trên máy. Các bước dưới đây dành cho người muốn nghiên cứu hoặc huấn luyện lại.
 
 ## Cấu trúc
 
@@ -47,40 +79,18 @@ scripts/train_ml.py, train_bilstm.py, select_transformer.py, tune_preservation.p
         evaluate_all.py, make_figures.py
 app.py                       giao diện Gradio
 tests/test_pipeline.py       kiểm thử
-outputs/metrics|predictions|figures   kết quả đo thực tế
+outputs/                     kết quả, biểu đồ và log sinh cục bộ
 tier1/, tests/test_tier1.py, data/Viet74K.txt   phiên bản rule-based trước đó (không thuộc pipeline này)
 ```
 
-### Có sẵn trong repo / cần tạo lại
+## Tạo lại dữ liệu và huấn luyện (tùy chọn)
 
-- **Có sẵn:** dữ liệu đã xử lý (`data/train|val|test|test_real.jsonl`, `data/lm_corpus.txt`), checkpoint
-  `models/ml_baseline.pkl`, `models/bilstm_attention.pt`, `models/vocab.txt`, toàn bộ metrics, biểu đồ và
-  predictions trên Test giả lập + bộ thủ công. Có thể chạy demo / đánh giá ML và BiLSTM ngay.
-- **Không đưa lên:** `data/raw/` (file `nrl_train.jsonl` > 100 MB) và mọi file chứa câu VSEC
-  (`data/test_vsec.jsonl`, `outputs/predictions/*__test_vsec.jsonl`) vì giấy phép CC-BY-NC-ND-4.0 của VSEC
-  không cho phân phối lại bản đã chỉnh sửa. Tạo lại bằng bước 1–2 bên dưới (seed cố định nên ra đúng dữ liệu
-  đã dùng). Checkpoint Transformer tự tải từ Hugging Face.
+Bản mã nguồn có các tập JSONL đã xử lý, corpus, từ điển và checkpoint ML, BiLSTM, CBOW. Dữ liệu thô, bộ kiểm thử VSEC và phiếu duyệt mạng xã hội cần được chuẩn bị riêng. Ứng dụng không phụ thuộc vào kết quả các lần chạy trước. Các thí nghiệm cần phiếu ViLexNorm hoặc tệp xác nhận của những lần chạy trước yêu cầu dữ liệu riêng.
 
-## Cài đặt
-
-Python 3.10. Trên Windows, nếu thư mục dự án nằm sâu, nên tạo virtualenv ở **đường dẫn ngắn**
-(DLL của PyTorch CUDA lỗi `WinError 206` khi đường dẫn quá dài):
+Các bước bên dưới dùng Bash và có thể ghi đè dữ liệu, checkpoint của bản sao đang chạy. Nếu chỉ cần ứng dụng, dừng ở phần chạy thử. Nếu muốn chạy lại từ đầu, dùng bản sao riêng.
 
 ```bash
-python -m venv C:/venvs/vn_correction
-C:/venvs/vn_correction/Scripts/python.exe -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
-C:/venvs/vn_correction/Scripts/python.exe -m pip install -r requirements.txt
-```
-
-Không có GPU: bỏ dòng `--index-url` (cài torch bản CPU). Mọi mô hình đều chạy được trên CPU;
-Transformer trên CPU chậm hơn (xem bảng latency trong report). Có thể chạy trên Google Colab bằng
-cách upload thư mục và chạy đúng các lệnh dưới đây trong cell `!python ...`.
-
-## Chạy từ đầu đến cuối
-
-Các lệnh chạy từ thư mục gốc dự án, `python` là python của virtualenv.
-
-```bash
+mkdir -p outputs/metrics outputs/run_logs
 # 1. Tải dữ liệu thô (~165 MB)
 mkdir -p data/raw
 curl -L -o data/raw/nrl_train.jsonl https://huggingface.co/datasets/nrl-ai/vn-spell-correction-train/resolve/main/train.jsonl
@@ -100,10 +110,11 @@ python scripts/train_bilstm.py
 python scripts/select_transformer.py
 python scripts/tune_preservation.py
 
-# 6. Đánh giá 3 mô hình trên cùng các tập Test + đo latency, kích thước
+# 6. Đánh giá 4 cấu hình trên cùng các tập Test + đo latency, kích thước
 python scripts/evaluate_all.py
 
 # 7. Vẽ biểu đồ
+# Kiểm tra kết quả trong outputs/metrics trước khi vẽ
 python scripts/make_figures.py
 
 # 8. Kiểm thử (RUN_TRANSFORMER=1 để kiểm thử cả Transformer)
@@ -113,7 +124,7 @@ python -m pytest tests -q
 python app.py
 ```
 
-Checkpoint Transformer (~0.9 GB) tự tải về cache Hugging Face ở lần chạy đầu.
+Các tệp chưa được theo dõi trong `outputs/` được Git bỏ qua. Khi đánh giá lại, chúng có thể nằm cạnh các tệp cũ đã được theo dõi. Hãy kiểm tra `git status` trước khi commit.
 
 ## Dùng từ dòng lệnh
 
@@ -124,6 +135,8 @@ python src/inference.py --model bilstm --no-preserve "Tuy trời mưa nhưng nê
 ```
 
 ## Nguồn dữ liệu & mô hình
+
+- Từ điển [Viet74K](https://github.com/duyet/vietnamese-wordlist) của Duyet (GPL-2.0).
 
 - Câu sạch: phía `target` của [nrl-ai/vn-spell-correction-train](https://huggingface.co/datasets/nrl-ai/vn-spell-correction-train) (CC-BY-SA-4.0; gốc từ Wikipedia tiếng Việt và tin tức).
 - Lỗi thật: [VSEC](https://arxiv.org/abs/2111.00640), bản trên HF `nguyenthanhasia/vsec-vietnamese-spell-correction` (giấy phép gốc CC-BY-NC-ND-4.0) — chỉ dùng để đánh giá, không chỉnh sửa / phân phối lại.

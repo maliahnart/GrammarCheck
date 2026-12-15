@@ -1,6 +1,7 @@
 # Python
 venv/
 .venv/
+.venv-eval/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -16,12 +17,33 @@ __pycache__/
 data/raw/
 # VSEC (CC-BY-NC-ND-4.0): không phân phối lại bản đã chỉnh sửa -> tạo lại bằng src/prepare_data.py
 data/test_vsec.jsonl
-outputs/predictions/*__test_vsec.jsonl
-# Log chạy cục bộ
-outputs/*.log
+# Tệp riêng của từng máy. Các quy tắc này chỉ áp dụng cho tệp chưa được theo dõi.
+/outputs/
+run_logs/
+logs/
+*.log
+*.log.*
+*.doc
+*.docx
+*.pdf
+*.zip
+*.bundle
+*.xlsx
+report.md
+report_*.md
+reports/
+_backup_docx*/
+ai_review*/
+ai_check*/
+human_check*/
+.claude/
+.codex/
+.DS_Store
 
 # Product apps and local API configuration
 .env
+.env.*
+!.env.example
 *.apk
 *.ipa
 apps/mobile/build/
